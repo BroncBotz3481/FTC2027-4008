@@ -93,10 +93,28 @@ public class ServoPositiontesting extends OpMode {
 //        }
 
         if (gamepad1.a){
-            hwMap.gatePollen.setPosition(0.1);
+            hwMap.HoodPollen.setPosition(0);
         }
         if(gamepad1.b){
-            hwMap.gatePollen.setPosition(0.3);
+            hwMap.HoodPollen.setPosition(0.6);
+        }
+        if(gamepad1.x){
+            hwMap.HoodPollen.setPosition(0.6);
+        }
+        if(gamepad1.y){
+            hwMap.HoodPollen.setPosition(0.65);
+        }
+        if(gamepad1.dpad_up){
+            hwMap.HoodPollen.setPosition(0.665);//good high
+        }
+        if(gamepad1.dpad_down){
+            hwMap.HoodPollen.setPosition(.67);
+        }
+        if(gamepad1.dpad_left){
+            hwMap.HoodPollen.setPosition(.68);
+        }
+        if(gamepad1.dpad_right){
+            hwMap.HoodPollen.setPosition(.69);//low
         }
 
 //        if (gamepad1.a){

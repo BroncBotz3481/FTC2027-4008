@@ -46,13 +46,6 @@ public class AutoSoloRed extends LinearOpMode {
 
     private boolean ReachedVelocity;
 
-
-
-
-
-
-
-
     private final Pose start = poseFactory.of(56, 8, 180);
     private final Pose path1 = poseFactory.of(10, 8, 180);
     private final Pose point2Start = poseFactory.of(10, 8, 180);

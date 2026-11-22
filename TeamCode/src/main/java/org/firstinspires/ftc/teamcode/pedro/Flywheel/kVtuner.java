@@ -8,9 +8,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class kVtuner extends OpMode {
     Flywheel flywheel = new Flywheel();
 
-    public double kS = 0.18;
+    public double kS = 0.05;
 
-    public static double kV = 0.01;
+    public static double kV = 0.000142;
     public double goalRPM = 1200;
 
     double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
@@ -59,7 +59,7 @@ public class kVtuner extends OpMode {
         telemetry.addData("Step","%.6f",currentStep);
         telemetry.addData("kV","%.6f",kV);
         telemetry.addData("RPM",flywheel.getRPM());
-        telemetry.addData("Tick Per Sec",flywheel.getTicksPerSec());
+   //     telemetry.addData("Tick Per Sec",flywheel.getTicksPerSec());
     }
 
 

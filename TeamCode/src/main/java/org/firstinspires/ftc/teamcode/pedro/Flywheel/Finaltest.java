@@ -18,7 +18,7 @@ public class Finaltest extends OpMode {
 
     @Override
     public void init(){
-        flywheel.init(hardwareMap);
+
 
 
     }
@@ -45,7 +45,7 @@ public class Finaltest extends OpMode {
         telemetry.addData("kP","%.6f",kP);
         telemetry.addData("RPM",flywheel.getRPM());
         telemetry.addData("Error",error);
-        telemetry.addData("Tick Per Sec",flywheel.getTicksPerSec());
+      //  telemetry.addData("Tick Per Sec",flywheel.getTicksPerSec());
     }
 
 

@@ -24,7 +24,7 @@ public class HwMap {
     public DcMotor DriveLeftBack = null;
     public DcMotor DriveRightBack = null;
 
-    public double gatePollenClosePos = 0.125;
+    public double gatePollenClosePos = 0.11;
     public double gatePollenOpenPos = 0.3;
 
 //    public double gateNectarClosePos = 0;
@@ -60,7 +60,8 @@ public class HwMap {
     public double NectarHoodDefaultPose = 0.5;
     public double NectarHoodIncrementPose = 0.460;
 
-    public double PollenHoodDefaultPose = 0.35;
+    public double PollenHoodDefaultPose = 0.45;
+    public double PollenHoodOtherDefault = 0.475;
     public double PollenHoodIncrementPose = 0.260;
 
 
@@ -110,7 +111,7 @@ public class HwMap {
 //       // gateNectar = hwMap.get(Servo.class,"gateNectar");
 //        flowerIntake = hwMap.get(Servo.class,"flowerIntake");
 //       // HoodNectar = hwMap.get(Servo.class,"HoodNectar");
-//        HoodPollen = hwMap.get(Servo.class,"HoodPollen");
+        HoodPollen = hwMap.get(Servo.class,"HoodPollen");
 //        turretservo1 = hwMap.get(Servo.class,"turretservo1");
 //        turretservo2 = hwMap.get(Servo.class,"turretservo2");
 
@@ -131,18 +132,18 @@ public class HwMap {
         intakeMain2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         intakeMain2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        PollenShooterLeft.setDirection(DcMotor.Direction.FORWARD);
+        PollenShooterLeft.setDirection(DcMotor.Direction.REVERSE);
         PollenShooterLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         PollenShooterLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        PollenShooterLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-       PollenShooterLeft.setVelocityPIDFCoefficients(150,0,0,15.18);
+        PollenShooterLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//       PollenShooterLeft.setVelocityPIDFCoefficients(150,0,0,15.18);
 
 
         PollenShooterRight.setDirection(DcMotor.Direction.FORWARD);
         PollenShooterRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         PollenShooterRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        PollenShooterRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-       PollenShooterRight.setVelocityPIDFCoefficients(150, 0, 0, 15.18);
+        PollenShooterRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//       PollenShooterRight.setVelocityPIDFCoefficients(150, 0, 0, 15.18);
 
         DriveLeftBack.setDirection(DcMotor.Direction.FORWARD);
         DriveLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

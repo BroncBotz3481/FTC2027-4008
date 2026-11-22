@@ -6,13 +6,13 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-
+import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 
 
 public class Flywheel  {
 
 
-    private DcMotorEx PollenShooter, NectarShooter;
+    private DcMotorEx PollenShooterL, PollenShooterR;
 
 
     private double encoderCPM = 28;
@@ -21,17 +21,19 @@ public class Flywheel  {
     private double gearRatio = 1;
 
 
-    private double kV = 0.000176, kS = 0.17, kP = 0.001050;
+    private double kS = 0.05, kV = 0.000142, kP = 0.0025;
+
 
     public void init(HardwareMap hwMap) {
-        //  PollenShooter = hwMap.get(DcMotorEx.class,"PollenShooter");
-        NectarShooter = hwMap.get(DcMotorEx.class, "NectarShooter");
+          PollenShooterR = hwMap.get(DcMotorEx.class,"PR");
+        PollenShooterL = hwMap.get(DcMotorEx.class, "PL");
 
-        //  PollenShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        NectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+         PollenShooterR.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        PollenShooterL.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         // PollenShooter.setDirection(DcMotor.Direction.FORWARD);
-        NectarShooter.setDirection(DcMotor.Direction.FORWARD);
+        PollenShooterR.setDirection(DcMotor.Direction.FORWARD);
+        PollenShooterL.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
     }
@@ -39,21 +41,23 @@ public class Flywheel  {
 
 
     public void setMotorPower(double power) {
-        // PollenShooter.setPower(power);
-        NectarShooter.setPower(power);
+       PollenShooterL.setPower(power);
+        PollenShooterR.setPower(power);
 
     }
 
     public void stopMotors() {
-        NectarShooter.setPower(0);
+        PollenShooterL.setPower(0);
+        PollenShooterR.setPower(0);
     }
 
     public void setmotorRpm(double targetRpm) {
-        double error = targetRpm - getRPM();
+        double error = targetRpm - getTicksPerSec();
         double ff = (kV * targetRpm) + kS;
         double fb = error * kP;
         double power = ff + fb;
         setMotorPower(power);
+
 
 
     }
@@ -61,7 +65,8 @@ public class Flywheel  {
 
 
     public double getTicksPerSec() {
-        return NectarShooter.getVelocity();
+        return PollenShooterR.getVelocity();
+
     }
 
     public double getRPM() {

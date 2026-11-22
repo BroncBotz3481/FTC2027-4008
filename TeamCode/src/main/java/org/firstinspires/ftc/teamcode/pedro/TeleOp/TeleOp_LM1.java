@@ -16,6 +16,7 @@ public class TeleOp_LM1 extends OpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor NectarShooter = null;
+    public double targetVelocity = 1000;
 
     @Override
     public void init() {
@@ -31,13 +32,19 @@ public class TeleOp_LM1 extends OpMode {
 //        hwMap.HoodPollen.setPosition(hwMap.PollenHoodDefaultPose);
         NectarShooter = hardwareMap.get(DcMotorEx.class, "NectarShooter");
         hwMap.HoodPollen.setPosition(hwMap.PollenHoodIncrementPose);   
-        hwMap.HoodNectar.setPosition(hwMap.NectarHoodIncrementPose);   
+        hwMap.HoodNectar.setPosition(hwMap.NectarHoodIncrementPose);
+
+
 
     }
 
 
     @Override
     public void loop() {
+
+
+
+
 
 
         //--------Intake------------
@@ -117,6 +124,8 @@ public class TeleOp_LM1 extends OpMode {
         //----------Shooter----------
                             //PollenSHOOTER
         if (gamepad2.a) {
+
+
                 hwMap.PollenShooterLeft.setVelocity(hwMap.PollenShooterVelocityClose);
         }
         else if (gamepad2.b){

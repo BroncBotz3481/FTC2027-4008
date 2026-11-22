@@ -1,9 +1,14 @@
 package org.firstinspires.ftc.teamcode.pedro.TeleOp;
 
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
 @TeleOp(group = "TeleOp")
 
@@ -11,13 +16,24 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class TeleOp_LM2 extends OpMode {
 
     HwMap hwMap = new HwMap();
+    private Follower follower;
 
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor NectarShooter = null;
+    private double kS = 0.05, kV = 0.000149, kP = 0.0025;
+
+
+
+
+
 
     @Override
     public void init() {
+
+        follower = Constants.create(hardwareMap);
         hwMap.Map(hardwareMap);
+
+
 
 
 //        hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
@@ -33,9 +49,28 @@ public class TeleOp_LM2 extends OpMode {
 
     }
 
+    public void setmotorRpm(double targetRpm) {
+        double error = targetRpm - hwMap.PollenShooterRight.getVelocity();
+        double ff = (kV * targetRpm) + kS;
+        double fb = error * kP;
+        double power = ff + fb;
+        hwMap.PollenShooterRight.setPower(power);
+        hwMap.PollenShooterLeft.setPower(power);
+
+
+
+    }
+
+
+
+
+
+
 
     @Override
     public void loop() {
+
+
         //--------Intake------------
 
 
@@ -43,13 +78,10 @@ public class TeleOp_LM2 extends OpMode {
             hwMap.intakeMain1.setPower(hwMap.intakePower);
             hwMap.intakeMain2.setPower(hwMap.intakePower);
 
-        }
-        else if (gamepad1.left_trigger > 0.2) {
+        } else if (gamepad1.left_trigger > 0.2) {
             hwMap.intakeMain1.setPower(hwMap.intakeSpitPower);
             hwMap.intakeMain2.setPower(hwMap.intakeSpitPower);
-        }
-
-        else {
+        } else {
             hwMap.intakeMain1.setPower(hwMap.intakePowerZero);
             hwMap.intakeMain2.setPower(hwMap.intakePowerZero);
         }
@@ -57,21 +89,24 @@ public class TeleOp_LM2 extends OpMode {
         if (gamepad1.right_bumper) {
             hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
         }
-        if(gamepad1.left_bumper){
+        if (gamepad1.left_bumper) {
             hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
         }
+        if (gamepad1.dpad_up) {
+            hwMap.HoodPollen.setPosition(0.665);
+        }
+        if (gamepad1.dpad_down) {
+            hwMap.HoodPollen.setPosition(.69);
+        }
 
-
-        //-------FlowerIntake------------
-
-//        if (gamepad2.right_bumper) {
-//            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeBasePos);
-//        } else {
-//            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos);
-//        }
-
-
-
+        DrivePowers powers = ManualDrive.fieldCentric(
+                -gamepad2.left_stick_y,
+                -gamepad2.left_stick_x,
+                -gamepad2.right_stick_x,
+                follower.pose().heading()
+        );
+        ManualDrive.driveOrHold(follower, powers);
+        follower.update();
 
 
         //----------TurretServo----------
@@ -95,52 +130,22 @@ public class TeleOp_LM2 extends OpMode {
 //        }
 
 
-
-
-
         //----------Shooter----------
-        if (gamepad1.b){
-            hwMap.PollenShooterRight.setVelocity(hwMap.PollenShooterTargetVelocity);
-        }
-        else{
-            hwMap.PollenShooterRight.setVelocity(0);
+        if (gamepad1.b) {
+            setmotorRpm(1250);
+        } else {
+            hwMap.PollenShooterLeft.setPower(0.0);
+            hwMap.PollenShooterRight.setPower(0);
         }
 
         double curVelocityPollen = hwMap.PollenShooterLeft.getVelocity();
 
-        telemetry.addData("Current Vel", "%.2f", curVelocityPollen);
-
-
-        double max;
-
-        double axial   = -gamepad1.left_stick_y;
-        double lateral =  gamepad1.left_stick_x;
-        double yaw     =  gamepad1.right_stick_x;
-
-        double frontLeftPower  = axial + lateral + yaw;
-        double frontRightPower = axial - lateral - yaw;
-        double backLeftPower   = axial - lateral + yaw;
-        double backRightPower  = axial + lateral - yaw;
-
-        max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-        max = Math.max(max, Math.abs(backLeftPower));
-        max = Math.max(max, Math.abs(backRightPower));
-
-        if (max > 1.0) {
-            frontLeftPower  /= max;
-            frontRightPower /= max;
-            backLeftPower   /= max;
-            backRightPower  /= max;
-        }
-
-        hwMap.DriveLeftFront.setPower(frontLeftPower);
-        hwMap.DriveRightFront.setPower(frontRightPower);
-        hwMap.DriveLeftBack.setPower(backLeftPower);
-        hwMap.DriveRightBack.setPower(backRightPower);
-
+        telemetry.addData("Left Velocity", hwMap.PollenShooterLeft.getVelocity());
+        telemetry.addData("Right Velocity", hwMap.PollenShooterRight.getVelocity());
+        telemetry.addData("Shooter Power", hwMap.PollenShooterLeft.getPower());
+        telemetry.update();
 
 
     }
-
 
 }

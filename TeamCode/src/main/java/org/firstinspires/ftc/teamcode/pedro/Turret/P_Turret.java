@@ -3,12 +3,10 @@ package org.firstinspires.ftc.teamcode.pedro.Turret;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
-
 
 @TeleOp
 public class P_Turret extends OpMode {
-    Turret turret = new Turret();
+    turret turret = new turret();
 
     public double kS = 0.17;
 
@@ -50,17 +48,17 @@ public class P_Turret extends OpMode {
 
 
 
-        double feedforward = (kV * goalPosition )+ kS;
-        double error = goalPosition- in;
+      //  double feedforward = (kV * goalPosition )+ kS;
+        double error = goalPosition- turret.getTicksPerSec();
         double feedback = error * kP;
 
-        flywheel.setMotorPower(feedforward+feedback);
+        turret.setServoPower(feedback);
 
         telemetry.addData("Step","%.6f",currentStep);
         telemetry.addData("kP","%.6f",kP);
-        telemetry.addData("RPM",flywheel.getRPM());
+        telemetry.addData("RPM",turret.getRPM());
         telemetry.addData("Error",error);
-        telemetry.addData("Tick Per Sec",flywheel.getTicksPerSec());
+        telemetry.addData("Tick Per Sec",turret.getTicksPerSec());
     }
 
 
