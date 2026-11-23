@@ -89,15 +89,15 @@ public class BaseCommandsTest extends OpMode {
 //            hwMap.turretservo2.setPosition(hwMap.turretServo2FacingExpansionHub);
 //
 //        }
-        if (gamepad2.dpad_up) {
-            hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
-            hwMap.turretservo2.setPosition(hwMap.turretServo1DefaultPos);
-
-        }
-        if(gamepad2.dpad_down){
-            hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
-            hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
-        }
+//        if (gamepad2.dpad_up) {
+//            hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
+//            hwMap.turretservo2.setPosition(hwMap.turretServo1DefaultPos);
+//
+//        }
+//        if(gamepad2.dpad_down){
+//            hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
+//            hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
+//        }
         //---------NectarShooter------
 
 //        if (gamepad2.dpad_right) {

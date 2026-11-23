@@ -14,8 +14,8 @@ public class HwMap {
 
     public DcMotorEx PollenShooterLeft, PollenShooterRight = null;
     public DcMotor intakeMain1, intakeMain2 = null;
-    public Servo turretservo1,turretservo2,flowerIntake,gatePollen,gateNectar,HoodNectar , HoodPollen = null;
-    public CRServo AddCrServosHere = null;
+    public Servo flowerIntake,gatePollen,gateNectar,HoodNectar , HoodPollen = null;
+    public CRServo turretservo1,turretservo2 = null;
 
 
 
@@ -112,8 +112,8 @@ public class HwMap {
 //        flowerIntake = hwMap.get(Servo.class,"flowerIntake");
 //       // HoodNectar = hwMap.get(Servo.class,"HoodNectar");
         HoodPollen = hwMap.get(Servo.class,"HoodPollen");
-//        turretservo1 = hwMap.get(Servo.class,"turretservo1");
-//        turretservo2 = hwMap.get(Servo.class,"turretservo2");
+        turretservo1 = hwMap.get(CRServo.class,"turretServoLeft");
+        turretservo2 = hwMap.get(CRServo.class,"turretServoRight");
 
 
         DriveLeftBack = hwMap.get(DcMotor.class,"bld");

@@ -50,8 +50,8 @@ public class TeleOpTest extends LinearOpMode {
     public void runOpMode() {
         hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
        // hwMap.gateNectar.setPosition(hwMap.gateNectarOpenPos);
-        hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
-        hwMap.turretservo2.setPosition(hwMap.turretServo2DefaultPos);
+//        hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
+//        hwMap.turretservo2.setPosition(hwMap.turretServo2DefaultPos);
         hwMap.flowerIntake.setPosition(hwMap.flowerIntakeBasePos);
         hwMap.HoodNectar.setPosition(hwMap.NectarHoodDefaultPose);
         hwMap.HoodPollen.setPosition(hwMap.PollenHoodDefaultPose);
@@ -105,21 +105,21 @@ public class TeleOpTest extends LinearOpMode {
 
             //----------TurretServo----------
 
-            if(gamepad2.a && gamepad2.x){
-                hwMap.turretservo1.setPosition(hwMap.turretServo1FacingControlHub);
-                hwMap.turretservo2.setPosition(hwMap.turretServo2FacingControlHub);
-            }
-
-            if(gamepad1.y && gamepad2.b){
-                hwMap.turretservo1.setPosition(hwMap.turretServo1FacingExpansionHub);
-                hwMap.turretservo2.setPosition(hwMap.turretServo2FacingExpansionHub);
-
-            }
-            if(gamepad1.x && gamepad2.y){
-                hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
-                hwMap.turretservo2.setPosition(hwMap.turretServo1DefaultPos);
-
-            }
+//            if(gamepad2.a && gamepad2.x){
+//                hwMap.turretservo1.setPosition(hwMap.turretServo1FacingControlHub);
+//                hwMap.turretservo2.setPosition(hwMap.turretServo2FacingControlHub);
+//            }
+//
+//            if(gamepad1.y && gamepad2.b){
+//                hwMap.turretservo1.setPosition(hwMap.turretServo1FacingExpansionHub);
+//                hwMap.turretservo2.setPosition(hwMap.turretServo2FacingExpansionHub);
+//
+//            }
+//            if(gamepad1.x && gamepad2.y){
+//                hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
+//                hwMap.turretservo2.setPosition(hwMap.turretServo1DefaultPos);
+//
+//            }
             //--------ShooterPollen-------
             if(gamepad2.dpad_up){
                 hwMap.PollenShooterLeft.setVelocity(hwMap.PollenShooterTargetVelocity);

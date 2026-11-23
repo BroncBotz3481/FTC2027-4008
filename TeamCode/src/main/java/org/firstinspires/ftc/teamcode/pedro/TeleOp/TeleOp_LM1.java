@@ -25,8 +25,8 @@ public class TeleOp_LM1 extends OpMode {
 
 //        hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
 //        hwMap.gateNectar.setPosition(hwMap.gateNectarOpenPos);
-        hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
-        hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
+//        hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
+//        hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
         hwMap.flowerIntake.setPosition(hwMap.flowerIntakeInspectionPos);
 //        hwMap.HoodNectar.setPosition(hwMap.NectarHoodDefaultPose);
 //        hwMap.HoodPollen.setPosition(hwMap.PollenHoodDefaultPose);
@@ -90,15 +90,15 @@ public class TeleOp_LM1 extends OpMode {
 
         //----------TurretServo----------
 
-        if (gamepad1.left_bumper) {
-            hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
-            hwMap.turretservo2.setPosition(hwMap.turretServo2DefaultPos);
-
-        }
-        if(gamepad1.right_bumper){
-            hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
-            hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
-        }
+//        if (gamepad1.left_bumper) {
+//            hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos);
+//            hwMap.turretservo2.setPosition(hwMap.turretServo2DefaultPos);
+//
+//        }
+//        if(gamepad1.right_bumper){
+//            hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
+//            hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
+//        }
         //---------NectarShooter------
 
 //        if (gamepad2.dpad_right) {

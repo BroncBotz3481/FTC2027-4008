@@ -7,6 +7,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
+
 
 @TeleOp(name="Tsundere_Test", group="OpMode")
 
@@ -15,6 +17,7 @@ public class BoreBoyTest extends OpMode {
 
     public DcMotorEx tsundere;
     public CRServo bankai;
+    HwMap hwMap = new HwMap();
 //public double currentPose;
 
     public double Target = 1500;
@@ -23,25 +26,40 @@ public class BoreBoyTest extends OpMode {
 
     @Override
     public void init() {
-        tsundere = hardwareMap.get(DcMotorEx.class, "dummy");
-        bankai = hardwareMap.get(CRServo.class, "bankai");
-        tsundere.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        tsundere.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        tsundere.setDirection(CRServo.Direction.REVERSE);
-    }
+        hwMap.Map(hardwareMap);
+//        tsundere = hardwareMap.get(DcMotorEx.class, "dummy");
+//        bankai = hardwareMap.get(CRServo.class, "bankai");
 
+//        tsundere.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        tsundere.setDirection(CRServo.Direction.REVERSE);
+
+
+    }
 
     @Override
     public void loop() {
 
-        double currentPose = tsundere.getCurrentPosition();
-
-        if (gamepad1.a && currentPose < 1500) {
-            bankai.setPower(0.5);
-
-        } else {
-            bankai.setPower(0);
+        double currentPose = hwMap.intakeMain2.getCurrentPosition();
+        if(gamepad1.a){
+            hwMap.turretservo2.setPower(0.5);
         }
+        else if(gamepad1.b){
+            hwMap.turretservo1.setPower(0.5);
+        }
+        else if(gamepad1.x){
+            hwMap.turretservo1.setPower(0.5);
+            hwMap.turretservo2.setPower(0.5);
+        }
+        else if(gamepad1.y){
+            hwMap.turretservo1.setPower(-0.5);
+            hwMap.turretservo2.setPower(-0.5);
+        }
+        else{
+            hwMap.turretservo1.setPower(0);
+            hwMap.turretservo2.setPower(0);
+
+        }
+
         telemetry.addData("Current Position ", "%.2f V", currentPose);
 
 

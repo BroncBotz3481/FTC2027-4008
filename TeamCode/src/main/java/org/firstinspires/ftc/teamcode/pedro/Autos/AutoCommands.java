@@ -112,8 +112,8 @@ public class AutoCommands {
 
     //Turret Stuff need to change for sure later
     //Run in parallel
-    Command TurretServo1Reset  =  instant(()-> hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos));
-    Command TurretServo2Reset  =  instant(()-> hwMap.turretservo2.setPosition(hwMap.turretServo2DefaultPos));
+//    Command TurretServo1Reset  =  instant(()-> hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos));
+//    Command TurretServo2Reset  =  instant(()-> hwMap.turretservo2.setPosition(hwMap.turretServo2DefaultPos));
 
 
     Command HoodPollenReset = instant(()-> hwMap.HoodPollen.setPosition(hwMap.PollenHoodDefaultPose));
