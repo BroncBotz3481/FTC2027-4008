@@ -11,8 +11,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class HardwareMap2027Team4008 {
 
-    public DcMotorEx PollenShooter = null;
-    public DcMotor intakeMain1, intakeMain2 = null;
+    public DcMotorEx PollenShooter,intakeMain2 = null;
+    public DcMotor intakeMain1 = null;
     public Servo flowerIntake, gatePollen, HoodPollen = null;
 
     // Turret (continuous servo + REV through bore encoder in a motor port)
@@ -53,7 +53,7 @@ public class HardwareMap2027Team4008 {
         hwMap = hardwareMap;
 
         intakeMain1 = hwMap.get(DcMotor.class, "intakeMain1");
-        intakeMain2 = hwMap.get(DcMotor.class,"intakeMain2");
+        intakeMain2 = hwMap.get(DcMotorEx.class,"intakeMain2");
         PollenShooter = hwMap.get(DcMotorEx.class, "outtake2");
         //Done
         gatePollen = hwMap.get(Servo.class, "gatePollen");
@@ -61,7 +61,7 @@ public class HardwareMap2027Team4008 {
         HoodPollen = hwMap.get(Servo.class,"HoodPollen");
 
         turretServo = hwMap.get(CRServo.class, "turretServo");
-        turretEncoder = hwMap.get(DcMotorEx.class, "turretEncoder");
+       // turretEncoder = hwMap.get(DcMotorEx.class, "turretEncoder");
 
         pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
 

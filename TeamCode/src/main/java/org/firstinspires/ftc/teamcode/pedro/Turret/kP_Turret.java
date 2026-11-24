@@ -15,8 +15,9 @@ public class kP_Turret extends OpMode {
 
 
     public double TargetPosition = 2000;
+    boolean isOn = true;
 
-    public double kP = 0.00;
+    public double kP = 0.000253;
     public double kS = 0.06;
     //0.000058
 
@@ -56,12 +57,13 @@ double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
 
 
 
-        double error = TargetPosition - hwMap.intakeMain2.getCurrentPosition();
-        double feedforward =  kS;
-        double feedback = error * kP;
+             double error = TargetPosition - hwMap.intakeMain2.getCurrentPosition();
+             double feedforward = kS;
+             double feedback = error * kP;
 
-        hwMap.turretservo1.setPower(-feedback+ feedforward);
-        hwMap.turretservo2.setPower(-feedback + feedforward);
+             hwMap.turretservo1.setPower(feedback);
+             hwMap.turretservo2.setPower(feedback);
+
 
 
 

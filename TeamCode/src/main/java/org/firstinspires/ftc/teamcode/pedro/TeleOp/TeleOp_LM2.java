@@ -20,7 +20,7 @@ public class TeleOp_LM2 extends OpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor NectarShooter = null;
-    private double kS = 0.05, kV = 0.000149, kP = 0.0025;
+    private double kS = 0.05, kV = 0.000151, kP = 0.0025;
 
 
 
@@ -56,8 +56,6 @@ public class TeleOp_LM2 extends OpMode {
         double power = ff + fb;
         hwMap.PollenShooterRight.setPower(power);
         hwMap.PollenShooterLeft.setPower(power);
-
-
 
     }
 
@@ -100,9 +98,9 @@ public class TeleOp_LM2 extends OpMode {
         }
 
         DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad2.left_stick_y,
-                -gamepad2.left_stick_x,
-                -gamepad2.right_stick_x,
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x,
                 follower.pose().heading()
         );
         ManualDrive.driveOrHold(follower, powers);
@@ -131,13 +129,12 @@ public class TeleOp_LM2 extends OpMode {
 
 
         //----------Shooter----------
-        if (gamepad1.b) {
+        if (gamepad1 .b) {
             setmotorRpm(1250);
         } else {
-            hwMap.PollenShooterLeft.setPower(0.0);
+            hwMap.PollenShooterLeft.setPower(0);
             hwMap.PollenShooterRight.setPower(0);
         }
-
         double curVelocityPollen = hwMap.PollenShooterLeft.getVelocity();
 
         telemetry.addData("Left Velocity", hwMap.PollenShooterLeft.getVelocity());

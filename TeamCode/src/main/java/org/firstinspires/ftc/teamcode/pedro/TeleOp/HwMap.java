@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.pedro.TeleOp;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class HwMap {
 
@@ -64,7 +67,7 @@ public class HwMap {
     public double PollenHoodOtherDefault = 0.475;
     public double PollenHoodIncrementPose = 0.260;
 
-
+    public GoBildaPinpointDriver pinpoint = null;
 
     public double intakePower = -0.8;
     public double intakePowerZero = 0;
@@ -103,13 +106,13 @@ public class HwMap {
         hwMap = hardwareMap;
 
         intakeMain1 = hwMap.get(DcMotor.class, "intakeMainLeft");//
-        intakeMain2 = hwMap.get(DcMotor.class,"intakeMainRight");//
+        intakeMain2 = hwMap.get(DcMotorEx.class,"intakeMainRight");//
         PollenShooterLeft = hwMap.get(DcMotorEx.class, "PL");
         PollenShooterRight = hwMap.get(DcMotorEx.class, "PR");
 
         gatePollen = hwMap.get(Servo.class, "gatePollen");
 //       // gateNectar = hwMap.get(Servo.class,"gateNectar");
-//        flowerIntake = hwMap.get(Servo.class,"flowerIntake");
+        flowerIntake = hwMap.get(Servo.class,"flowerIntake");
 //       // HoodNectar = hwMap.get(Servo.class,"HoodNectar");
         HoodPollen = hwMap.get(Servo.class,"HoodPollen");
         turretservo1 = hwMap.get(CRServo.class,"turretServoLeft");
@@ -167,14 +170,20 @@ public class HwMap {
 
        // gatePollen.setDirection(Servo.Direction.REVERSE);
 
-
+        pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
 //
-//        turretservo1.setDirection(Servo.Direction.REVERSE);
-//        turretservo2.setDirection(Servo.Direction.REVERSE);
+        turretservo1.setDirection(CRServo.Direction.REVERSE);
+        turretservo2.setDirection(CRServo.Direction.REVERSE);
 //        HoodPollen.setDirection(Servo.Direction.REVERSE);
 //        HoodNectar.setDirection(Servo.Direction.REVERSE);
 
 
+
+        pinpoint.setOffsets(3.1261720432071236, 2.2866918909268117, DistanceUnit.INCH); //TODO: pod offsets
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
+                GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        pinpoint.resetPosAndIMU();
 
 
 

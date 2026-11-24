@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 
 
-@TeleOp(name="Tsundere_Test", group="OpMode")
+@TeleOp(name="BoreTestPos", group="OpMode")
 
 public class BoreBoyTest extends OpMode {
 

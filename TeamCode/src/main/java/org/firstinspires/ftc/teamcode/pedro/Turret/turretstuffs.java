@@ -8,12 +8,13 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.Turret.HardwareMap2027Team4008;
 
 @TeleOp(name = "turrettuffs")
 public class turretstuffs extends LinearOpMode {
 
-    HardwareMap2027Team4008 hwMap = new HardwareMap2027Team4008();
+    HwMap hwMap = new HwMap();
 
     // hive position on the field (inches), same coordinates as the start pose
     // TODO: get these from the field drawings
@@ -26,7 +27,7 @@ public class turretstuffs extends LinearOpMode {
     double startHeading = 90;
 
 
-    double turretRatio = 1.0;  // FIX IDK THE TURRET GEAR RATIO
+    double turretRatio = 0.8;  // FIX IDK THE TURRET GEAR RATIO
     double minAngle = -90;
     double maxAngle = 90;
 
@@ -35,19 +36,20 @@ public class turretstuffs extends LinearOpMode {
     int servoDirection = 1; // -1 if turret runs away from the hive
 
     // tuning
-    double kP = 0.02;
-    double kD = 0.0008;
-    double kS = 0.05;
+    double kP = 0.001;
+    double kD = 0.0005;
+    double kS = 0.03;
     double tolerance = 1.0;  // 1 degree of target is accepted, prolly increase ts later
     double encoderZero = 0;
 
     @Override
     public void runOpMode() {
+        hwMap.Map(hardwareMap);
 
         sleep(300);
 
         // turret needs to be centered btw
-        encoderZero = hwMap.turretEncoder.getCurrentPosition();
+        encoderZero = hwMap.intakeMain2.getCurrentPosition();
         hwMap.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, startX, startY, AngleUnit.DEGREES, startHeading));
 
         double ticksPerDegree = 8192 / turretRatio / 360.0;
@@ -69,7 +71,7 @@ public class turretstuffs extends LinearOpMode {
 
 
             // turret angle from the bore encoder
-            double turretAngle = encoderDirection * (hwMap.turretEncoder.getCurrentPosition() - encoderZero) / ticksPerDegree;
+            double turretAngle = encoderDirection * (hwMap.intakeMain2.getCurrentPosition() - encoderZero) / ticksPerDegree;
 
             // if hive is 90 to the left on the field and the robot has turned 90 left, the turret target is 0
             double angleToHive = Math.toDegrees(Math.atan2(hiveY - y, hiveX - x));
@@ -89,10 +91,13 @@ public class turretstuffs extends LinearOpMode {
             }
 
             // limits
-            if (turretAngle >= maxAngle && power > 0) power = 0;
-            if (turretAngle <= minAngle && power < 0) power = 0;
+//            if (turretAngle >= maxAngle && power > 0) power = 0;
+//            if (turretAngle <= minAngle && power < 0) power = 0;
 
-            hwMap.turretServo.setPower(servoDirection * Range.clip(power, -1, 1));
+            double turretPower = Range.clip(power, -1, 1);
+
+            hwMap.turretservo1.setPower(servoDirection * turretPower);
+            hwMap.turretservo2.setPower(servoDirection * turretPower);
 
             telemetry.addData("Pose", "%.1f, %.1f, %.1f", x, y, Math.toDegrees(heading));
             telemetry.addData("Turret angle", "%.1f", turretAngle);
@@ -131,7 +136,7 @@ public class turretstuffs extends LinearOpMode {
 
         }
 
-        hwMap.turretServo.setPower(0);
+        hwMap.turretservo1.setPower(0);
 
     }
 

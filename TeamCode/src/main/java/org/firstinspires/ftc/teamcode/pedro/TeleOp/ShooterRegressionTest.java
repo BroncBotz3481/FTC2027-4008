@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode.pedro.TeleOp;
 
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -9,6 +14,14 @@ public class ShooterRegressionTest extends OpMode {
     private double kS = 0.05, kV = 0.000149, kP = 0.0025;
 
     HwMap hwMap = new HwMap();
+    private Follower follower;
+
+    private PoseFactory poseFactory;
+
+
+
+
+
 
     // Class-level variables so they persist across loop() cycles
     private double targetVelocity = 1000;
@@ -38,12 +51,17 @@ public class ShooterRegressionTest extends OpMode {
 
         // Add 50 on a single press of D-Pad Up
         if (currentDpadUp && !lastDpadUp) {
-            targetVelocity += 50;
+            targetVelocity += 20;
+        }
+
+        if(gamepad2.a){
+            Pose corner = new Pose(6,8,Math.toRadians(180));
+            follower.setPose(corner);
         }
 
         // Subtract 50 on a single press of D-Pad Down
         if (currentDpadDown && !lastDpadDown) {
-            targetVelocity -= 50;
+            targetVelocity -= 20;
         }
 
         if(gamepad1.y){
@@ -80,7 +98,23 @@ public class ShooterRegressionTest extends OpMode {
         double rightVel = hwMap.PollenShooterRight.getVelocity();
         double leftVel = hwMap.PollenShooterLeft.getVelocity();
 
-        // Display Telemetry
+
+        DrivePowers powers = ManualDrive.fieldCentric(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x,
+                follower.pose().heading()
+        );
+        ManualDrive.driveOrHold(follower, powers);
+        follower.update();
+
+
+        follower.update();
+        Pose robotPose = follower.pose();
+        telemetry.addData("Robot X", robotPose.x());
+        telemetry.addData("Robot Y", robotPose.y());
+        telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
+
         telemetry.addData("Target Velocity", targetVelocity);
         telemetry.addData("Right Velocity", "%.1f", rightVel);
         telemetry.addData("Left Velocity", "%.1f", leftVel);
