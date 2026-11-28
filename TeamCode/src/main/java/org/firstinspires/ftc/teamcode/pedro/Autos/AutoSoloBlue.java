@@ -15,12 +15,14 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
+@Disabled
 public class AutoSoloBlue extends LinearOpMode {
 
 

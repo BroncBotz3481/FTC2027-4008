@@ -1,22 +1,15 @@
 package org.firstinspires.ftc.teamcode.pedro.Turret;
 
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
@@ -32,11 +25,25 @@ public class AutoAimTest extends OpMode {
 
     double currentHeading = 0;
 
+    private double kS = 0.05, kV = 0.000151, kP = 0.0025;
+
+
+
+    double TargetVelocityRegression = 0;
+
+    double TargetVelocity = 1250;
+
 
 
 
     double hiveX = 59;
     double hiveY = 52;
+
+
+    double otherHiveX = 57.62;
+    double otherHiveY = 95.45;
+
+
     double startX = 56;
     double startY = 8;
     double startHeading = 180;
@@ -44,30 +51,16 @@ public class AutoAimTest extends OpMode {
 
     double calculatedAngle;
 
-    double turretRatio = 2;  // FIX IDK THE TURRET GEAR RATIO
-    double minAngle = -90;
-    double maxAngle = 90;
-    int encoderDirection = 1; // -1 if turret angle reads backwards
-    int servoDirection = 1; // -1 if turret runs away from the hive
-
     // tuning
-    double kP = 0.000253;
+    double kPTurret = 0.000253;
     double kD = 0;
-    double kS = 0.06;
-    double tolerance = 100;  // 1 degree of target is accepted, prolly increase ts later
+    double tolerance = 100;
     double curPositionTurret = 0;
 
     private final Pose startPose = p.of(59,8,270);
 
-//    public double FindAngle(){
-//        follower.update();
-//        double dx = hiveX - currentX;
-//        double dy = hiveY - currentY;
-//        calculatedAngle = Math.atan2(dy, dx);
-//        double heading = Math.toDegrees(robotpose.heading());
-//        double turnAngle = AngleUnit.normalizeDegrees(calculatedAngle - heading);
-//        return turnAngle;
-//    }
+    private final Pose resetPose = p.of(132.5,8.2,180);
+
 
 
     @Override
@@ -85,10 +78,21 @@ public class AutoAimTest extends OpMode {
     public void loop() {
 
 
+
+
+
         follower.update();
         Pose robotpose = follower.pose();
         double currentX = robotpose.x();
         double currentY = robotpose.y();
+        if(currentY < 72){
+            hiveX = 57.62;
+            hiveY = 95.45;
+        }
+        else if (currentY > 72) {
+            hiveX = 59;
+            hiveY = 52;
+        }
         double dx = hiveX - currentX;
         double dy = hiveY - currentY;
         calculatedAngle = Math.toDegrees(Math.atan2(dy, dx));
@@ -102,16 +106,85 @@ public class AutoAimTest extends OpMode {
 
         double TargetTicks = TicksPerDegree  * turnAngle;
 
-        double error = TargetTicks - curPos;
-        double feedback = error * kP;
+        double errorTurret = TargetTicks - curPos;
+        double feedback = errorTurret * kPTurret;
 
-        if(Math.abs(error) > tolerance) {
+        if(Math.abs(errorTurret) > tolerance) {
             hwMap.turretservo1.setPower(feedback);
             hwMap.turretservo2.setPower(feedback);
         }
         else {
             hwMap.turretservo1.setPower(0);
             hwMap.turretservo2.setPower(0);
+        }
+
+
+//        if(gamepad2.a){
+//            hwMap.intakeMain1.setPower(hwMap.intakePower);
+//            hwMap.intakeMain2.setPower(hwMap.intakePower);
+//        }
+//        else {
+//            hwMap.intakeMain1.setPower(hwMap.intakePowerZero);
+//            hwMap.intakeMain2.setPower(hwMap.intakePowerZero);
+//        }
+        if (gamepad1.right_trigger > 0.2) {
+            hwMap.intakeMain1.setPower(hwMap.intakePower);
+            hwMap.intakeMain2.setPower(hwMap.intakePower);
+        } else if (gamepad1.left_trigger > 0.2) {
+            hwMap.intakeMain1.setPower(hwMap.intakeSpitPower);
+            hwMap.intakeMain2.setPower(hwMap.intakeSpitPower);
+        } else {
+            hwMap.intakeMain1.setPower(0);
+            hwMap.intakeMain2.setPower(0);
+        }
+
+
+        if (gamepad1.dpad_right){
+            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos);
+        } else if (gamepad1.dpad_up) {
+            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeBasePos);
+        } else if (gamepad1.dpad_left) {
+            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeInspectionPos);
+        }
+
+
+        if (gamepad2.right_bumper) {
+            hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
+        }
+
+        if (gamepad2.left_bumper) {
+            hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
+        }
+
+
+        if (gamepad2.dpad_up) {
+            hwMap.HoodPollen.setPosition(0.9);
+        }
+        if (gamepad2.dpad_down) {
+            hwMap.HoodPollen.setPosition(1);
+        }
+
+
+
+//        double distance = Math.hypot(hiveX - x, hiveY - y);
+//
+//        TargetVelocity = distance * 3.46439 + 1050.95012;
+//
+
+        double currentVelocity = hwMap.PollenShooterRight.getVelocity();
+        double error = TargetVelocity - currentVelocity;
+        double ff = (kV * TargetVelocity) + kS;
+        double fb = error * kPTurret;
+        double power =  ff + fb;
+
+
+        if (gamepad2.b) {
+            hwMap.PollenShooterLeft.setPower(power);
+            hwMap.PollenShooterRight.setPower(power);
+
+        } else {
+            hwMap.PollenShooterRight.setPower(0);
+            hwMap.PollenShooterLeft.setPower(0);
         }
 
 
