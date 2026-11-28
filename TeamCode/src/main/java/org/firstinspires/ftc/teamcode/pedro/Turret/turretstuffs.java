@@ -9,7 +9,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
-import org.firstinspires.ftc.teamcode.pedro.Turret.HardwareMap2027Team4008;
 
 @TeleOp(name = "turrettuffs")
 public class turretstuffs extends LinearOpMode {

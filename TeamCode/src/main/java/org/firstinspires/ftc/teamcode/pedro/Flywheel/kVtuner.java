@@ -8,9 +8,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class kVtuner extends OpMode {
     Flywheel flywheel = new Flywheel();
 
-    public double kS = 0.05;
+    public double kS = 0.065;
 
-    public static double kV = 0.000142;
+    public static double kV = 0;
     public double goalRPM = 1200;
 
     double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
@@ -32,6 +32,9 @@ public class kVtuner extends OpMode {
         if(gamepad1.dpadLeftWasPressed() && incrementsIdx >0 ){
             incrementsIdx--;
         }
+
+
+
 
         if(gamepad1.a){
             goalRPM = 1200;

@@ -33,9 +33,9 @@ public class HwMap {
 //    public double gateNectarClosePos = 0;
 //    public double gateNectarOpenPos = 0.02;
 
-    public double flowerIntakeInspectionPos = 0.66;
-    public double flowerIntakeIntakingPos = 0.06;
-    public double flowerIntakeBasePos = 0.6;
+    public double flowerIntakeInspectionPos = 0.08;
+    public double flowerIntakeIntakingPos = 0.019;
+    public double flowerIntakeBasePos = 0.07;
 
     //Turret
     public double turretServo1DefaultPos = 0.145;
@@ -130,10 +130,10 @@ public class HwMap {
         intakeMain1.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         intakeMain1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        intakeMain2.setDirection(DcMotor.Direction.REVERSE);
-        intakeMain2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        intakeMain2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        intakeMain2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intakeMain2.setDirection(DcMotorEx.Direction.REVERSE);
+        intakeMain2.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        intakeMain2.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        intakeMain2.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         PollenShooterLeft.setDirection(DcMotor.Direction.REVERSE);
         PollenShooterLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);

@@ -8,9 +8,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class kPFlywheel extends OpMode {
     Flywheel flywheel = new Flywheel();
 
-    public double kS = 0.05;
+    public double kS = 0.065;
 
-    public static double kV = 0.000142;
+    public static double kV = 0.000190;
     public double goalRPM = 1200;
 
     public double kP = 0.0025;
