@@ -38,6 +38,7 @@ public class AutoSoloBlue extends LinearOpMode {
     private final Pose point2 = poseFactory.of(102, 28, 270);
     private final Pose point3 = poseFactory.of(94, 12, 270);
 
+
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(

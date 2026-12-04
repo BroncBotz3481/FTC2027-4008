@@ -1,237 +1,267 @@
+
 package org.firstinspires.ftc.teamcode.pedro.Turret;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
-
-@TeleOp
+@TeleOp(name = "Auto Aim Test")
 public class AutoAimTest extends OpMode {
 
-    public GoBildaPinpointDriver pinpoint = null;
+    // ---------------------------------------------------------
+    // ALLIANCE SELECTION
+    // ---------------------------------------------------------
+
+    // true = Red Alliance
+    // false = Blue Alliance
+    private boolean isRedAlliance = true;
+
+
+    // ---------------------------------------------------------
+    // HARDWARE AND PEDRO PATHING
+    // ---------------------------------------------------------
+
     HwMap hwMap = new HwMap();
+
     private Follower follower;
+
     private final PoseFactory p = PoseFactory.degrees();
 
-
-    double currentHeading = 0;
-
-    private double kS = 0.05, kV = 0.000151, kP = 0.0025;
+    // Starting position of the robot
+    private final Pose startPose = p.of(59, 8, 270);
 
 
 
-    double TargetVelocityRegression = 0;
-
-    double TargetVelocity = 1250;
-
-
+    // These variables hold whichever hive the robot is currently tracking.
+    private double hiveX;
+    private double hiveY;
 
 
-    double hiveX = 59;
-    double hiveY = 52;
+    // ---------------------------------------------------------
+    // TURRET TUNING
+    // ---------------------------------------------------------
+
+    // Turret proportional constant
+    private double kPTurret = 0.000253;
+
+    // How close the turret must be to its target before stopping
+    private double tolerance = 100;
+
+    // Current turret encoder position
+    private double curPositionTurret = 0;
+
+    // Calculated angle to the hive
+    private double calculatedAngle = 0;
+
+    // Target angle relative to the robot
+    private double turnAngle = 0;
 
 
-    double otherHiveX = 57.62;
-    double otherHiveY = 95.45;
+    // ---------------------------------------------------------
+    // SHOOTER TUNING
+    // ---------------------------------------------------------
+
+    private double kS = 0.05;
+    private double kV = 0.000151;
 
 
-    double startX = 56;
-    double startY = 8;
-    double startHeading = 180;
 
 
-    double calculatedAngle;
-
-    // tuning
-    double kPTurret = 0.000253;
-    double kD = 0;
-    double tolerance = 100;
-    double curPositionTurret = 0;
-
-    private final Pose startPose = p.of(59,8,270);
-
-    private final Pose resetPose = p.of(132.5,8.2,180);
-
-
+    // ---------------------------------------------------------
+    // INITIALIZATION
+    // ---------------------------------------------------------
 
     @Override
     public void init() {
+
+        // Map all hardware
         hwMap.Map(hardwareMap);
+
+        // Initialize PedroPathing
         follower = Constants.create(hardwareMap);
+
         follower.update();
+
+        // Set the robot's starting pose
         follower.setPose(startPose);
         hwMap.intakeMain2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-       hwMap.intakeMain2.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        hwMap.intakeMain2.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+
+        telemetry.addLine("Auto Aim Initialized");
+        telemetry.addData("Alliance", isRedAlliance ? "Red" : "Blue");
+        telemetry.update();
     }
 
+
+    // ---------------------------------------------------------
+    // MAIN LOOP
+    // ---------------------------------------------------------
 
     @Override
     public void loop() {
 
-
-
-
-
+        // Update PedroPathing
         follower.update();
-        Pose robotpose = follower.pose();
-        double currentX = robotpose.x();
-        double currentY = robotpose.y();
-        if(currentY < 72){
-            hiveX = 57.62;
-            hiveY = 95.45;
+
+        // Get the robot's current pose
+        Pose robotPose = follower.pose();
+
+        double currentX = robotPose.x();
+        double currentY = robotPose.y();
+
+
+        // -----------------------------------------------------
+        // ALLIANCE AND HIVE SELECTION
+        // -----------------------------------------------------
+
+        // First, determine which side of the field the robot is on.
+        // Then select the correct hive based on the alliance.
+
+        if (isRedAlliance) {
+
+            // RED ALLIANCE
+
+            if (currentY < 72) {
+
+                // Robot is below the centerline
+                hiveX = 57.5;
+                hiveY = 58;
+
+            } else {
+
+                // Robot is above or on the centerline
+                hiveX = 57.5;
+                hiveY = 86;
+            }
+
+        } else {
+
+            // BLUE ALLIANCE
+
+            if (currentY < 72) {
+
+                // Robot is below the centerline
+                hiveX = 84;
+                hiveY = 58;
+
+            } else {
+
+                // Robot is above or on the centerline
+                hiveX = 84;
+                hiveY = 86;
+            }
         }
-        else if (currentY > 72) {
-            hiveX = 59;
-            hiveY = 52;
-        }
+
+
+        // -----------------------------------------------------
+        // AUTO AIM ANGLE CALCULATION
+        // -----------------------------------------------------
+
+        // Calculate the difference between the hive and robot positions.
         double dx = hiveX - currentX;
         double dy = hiveY - currentY;
+
+        // Calculate the absolute angle from the robot to the hive.
         calculatedAngle = Math.toDegrees(Math.atan2(dy, dx));
-        double heading = Math.toDegrees(robotpose.heading());
-        double TurretStartingAngle = heading + 180;
-       double turnAngle = AngleUnit.normalizeDegrees(calculatedAngle - TurretStartingAngle);
+
+        // Get the robot's current heading in degrees.
+        double heading = Math.toDegrees(robotPose.heading());
+
+        // Your original turret starting-angle calculation.
+        double turretStartingAngle = heading + 180;
+
+        // Calculate the angle the turret needs to turn.
+        // Normalize it so the result stays between -180 and +180.
+        turnAngle = normalizeDegrees(calculatedAngle - turretStartingAngle);
 
 
-        double TicksPerDegree = 16834/360.0;
+        // -----------------------------------------------------
+        // TURRET ENCODER CONTROL
+        // -----------------------------------------------------
+
+        // Encoder ticks per one degree of turret rotation.
+        double ticksPerDegree = 16834 / 360.0;
+
+        // Read the current turret encoder position.
         double curPos = hwMap.intakeMain2.getCurrentPosition();
 
-        double TargetTicks = TicksPerDegree  * turnAngle;
+        // Convert the desired turret angle into encoder ticks.
+        double targetTicks = ticksPerDegree * turnAngle;
 
-        double errorTurret = TargetTicks - curPos;
-        double feedback = errorTurret * kPTurret;
+        // Calculate the difference between the target and current position.
+        double errorTurret = targetTicks - curPos;
 
-        if(Math.abs(errorTurret) > tolerance) {
-            hwMap.turretservo1.setPower(feedback);
-            hwMap.turretservo2.setPower(feedback);
-        }
-        else {
+        // Proportional feedback.
+        double turretPower = errorTurret * kPTurret;
+
+        // Limit motor power to prevent commands outside [-1, 1].
+        turretPower = clip(turretPower, -1, 1);
+
+        // Move the turret until it reaches the target.
+        if (Math.abs(errorTurret) > tolerance) {
+
+            hwMap.turretservo1.setPower(turretPower);
+            hwMap.turretservo2.setPower(turretPower);
+
+        } else {
+
+            // Stop the turret once it is within tolerance.
             hwMap.turretservo1.setPower(0);
             hwMap.turretservo2.setPower(0);
         }
 
 
-//        if(gamepad2.a){
-//            hwMap.intakeMain1.setPower(hwMap.intakePower);
-//            hwMap.intakeMain2.setPower(hwMap.intakePower);
-//        }
-//        else {
-//            hwMap.intakeMain1.setPower(hwMap.intakePowerZero);
-//            hwMap.intakeMain2.setPower(hwMap.intakePowerZero);
-//        }
-        if (gamepad1.right_trigger > 0.2) {
-            hwMap.intakeMain1.setPower(hwMap.intakePower);
-            hwMap.intakeMain2.setPower(hwMap.intakePower);
-        } else if (gamepad1.left_trigger > 0.2) {
-            hwMap.intakeMain1.setPower(hwMap.intakeSpitPower);
-            hwMap.intakeMain2.setPower(hwMap.intakeSpitPower);
-        } else {
-            hwMap.intakeMain1.setPower(0);
-            hwMap.intakeMain2.setPower(0);
-        }
+
+        telemetry.addData("Alliance", isRedAlliance ? "Red" : "Blue");
+
+        telemetry.addData("Robot X", currentX);
+        telemetry.addData("Robot Y", currentY);
+        telemetry.addData("Robot Heading", heading);
+
+        telemetry.addLine("-------------------------");
+
+        telemetry.addData("Selected Hive X", hiveX);
+        telemetry.addData("Selected Hive Y", hiveY);
+
+        telemetry.addData("Calculated Angle", calculatedAngle);
+        telemetry.addData("Turret Angle", turnAngle);
+
+        telemetry.addLine("-------------------------");
+
+        telemetry.addData("Target Ticks", targetTicks);
+        telemetry.addData("Current Encoder", curPos);
+        telemetry.addData("Turret Error", errorTurret);
+        telemetry.addData("Turret Power", turretPower);
+
+        telemetry.addLine("-------------------------");
 
 
-        if (gamepad1.dpad_right){
-            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos);
-        } else if (gamepad1.dpad_up) {
-            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeBasePos);
-        } else if (gamepad1.dpad_left) {
-            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeInspectionPos);
-        }
-
-
-        if (gamepad2.right_bumper) {
-            hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
-        }
-
-        if (gamepad2.left_bumper) {
-            hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
-        }
-
-
-        if (gamepad2.dpad_up) {
-            hwMap.HoodPollen.setPosition(0.9);
-        }
-        if (gamepad2.dpad_down) {
-            hwMap.HoodPollen.setPosition(1);
-        }
-
-
-
-//        double distance = Math.hypot(hiveX - x, hiveY - y);
-//
-//        TargetVelocity = distance * 3.46439 + 1050.95012;
-//
-
-        double currentVelocity = hwMap.PollenShooterRight.getVelocity();
-        double error = TargetVelocity - currentVelocity;
-        double ff = (kV * TargetVelocity) + kS;
-        double fb = error * kPTurret;
-        double power =  ff + fb;
-
-
-        if (gamepad2.b) {
-            hwMap.PollenShooterLeft.setPower(power);
-            hwMap.PollenShooterRight.setPower(power);
-
-        } else {
-            hwMap.PollenShooterRight.setPower(0);
-            hwMap.PollenShooterLeft.setPower(0);
-        }
-
-
-
-
-
-        double max;
-
-        double axial   = -gamepad1.left_stick_y;
-        double lateral =  gamepad1.left_stick_x;
-        double yaw     =  gamepad1.right_stick_x;
-
-        double frontLeftPower  = axial + lateral + yaw;
-        double frontRightPower = axial - lateral - yaw;
-        double backLeftPower   = axial - lateral + yaw;
-        double backRightPower  = axial + lateral - yaw;
-
-        max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-        max = Math.max(max, Math.abs(backLeftPower));
-        max = Math.max(max, Math.abs(backRightPower));
-
-        if (max > 1.0) {
-            frontLeftPower  /= max;
-            frontRightPower /= max;
-            backLeftPower   /= max;
-            backRightPower  /= max;
-        }
-
-        hwMap.DriveLeftFront.setPower(frontLeftPower);
-        hwMap.DriveRightFront.setPower(frontRightPower);
-        hwMap.DriveLeftBack.setPower(backLeftPower);
-        hwMap.DriveRightBack.setPower(backRightPower);
-
-
-
-
-
-        telemetry.addData("Robot X", robotpose.x());
-        telemetry.addData("Robot Y", robotpose.y());
-        telemetry.addData("Robot Heading", Math.toDegrees(robotpose.heading()));
-        telemetry.addData(" Turret Angle ",".%6f", turnAngle);
-        telemetry.addData("targetTics",".%6f", TargetTicks);
-        telemetry.addData("CalculatedAngle",".%6f", calculatedAngle);
-        telemetry.addData("Encoder Current Position",".6%f",curPos);
-        telemetry.addData(" Feedback ",".6%f",feedback);
-
-
+        telemetry.update();
     }
 
+
+    // ---------------------------------------------------------
+    // HELPER METHODS
+    // ---------------------------------------------------------
+
+    // Normalizes an angle into the range -180 to +180 degrees.
+    private double normalizeDegrees(double degrees) {
+
+        return ((degrees + 180) % 360 + 360) % 360 - 180;
+    }
+
+
+    // Keeps a value within a specified minimum and maximum.
+    private double clip(double value, double min, double max) {
+
+        return Math.max(min, Math.min(max, value));
+    }
 }

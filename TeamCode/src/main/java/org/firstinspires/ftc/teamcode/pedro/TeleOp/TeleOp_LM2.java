@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 public class TeleOp_LM2 extends OpMode {
 
     HwMap hwMap = new HwMap();
+
     private Follower follower;
 
     private ElapsedTime runtime = new ElapsedTime();
@@ -102,7 +103,7 @@ public class TeleOp_LM2 extends OpMode {
             follower.setPose(resetPose);
         }
 
-        //gamepad 2
+
 
 
         if (gamepad2.right_bumper) {

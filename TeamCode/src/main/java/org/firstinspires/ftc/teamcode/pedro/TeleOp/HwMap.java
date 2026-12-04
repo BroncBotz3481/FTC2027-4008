@@ -16,10 +16,9 @@ public class HwMap {
 
 
     public DcMotorEx PollenShooterLeft, PollenShooterRight = null;
-    public DcMotor intakeMain1, intakeMain2 = null;
+    public  DcMotor intakeMain1, intakeMain2 = null;
     public Servo flowerIntake,gatePollen,gateNectar,HoodNectar , HoodPollen = null;
     public CRServo turretservo1,turretservo2 = null;
-
 
 
     public DcMotor DriveLeftFront = null;
