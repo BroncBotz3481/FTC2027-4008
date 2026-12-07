@@ -43,7 +43,6 @@ public class TeleOpTest extends LinearOpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
 
-
     @Override
     public void runOpMode() {
         hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
