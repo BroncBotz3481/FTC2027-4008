@@ -29,6 +29,7 @@
 
 package org.firstinspires.ftc.teamcode.pedro.TeleOp;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -69,6 +70,7 @@ public class ServoPositiontesting extends OpMode {
     HwMap hwMap = new HwMap();
 
 
+
     @Override
     public void init() {
 
@@ -91,13 +93,13 @@ public class ServoPositiontesting extends OpMode {
 //        }
 
         if (gamepad1.a){
-            hwMap.flowerIntake.setPosition(0.015);
+            hwMap.flowerIntake.setPosition(0.);
         }
         if(gamepad1.b){
-            hwMap.flowerIntake.setPosition(0.1);
+            hwMap.flowerIntake.setPosition(1);
         }
         if(gamepad1.x){
-            hwMap.flowerIntake.setPosition(0.19);
+            hwMap.flowerIntake.setPosition(0.5);
         }
         if(gamepad1.y){
             hwMap.flowerIntake.setPosition(0.21);
@@ -133,7 +135,6 @@ public class ServoPositiontesting extends OpMode {
 //
 //
 //        }
-//
 //        if(gamepad1.dpad_right){
 //            hwMap.turretservo1.setPosition(0.1);
 //            hwMap.turretservo2.setPosition(0.1);

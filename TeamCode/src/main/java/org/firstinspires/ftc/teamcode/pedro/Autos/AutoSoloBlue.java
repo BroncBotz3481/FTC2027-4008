@@ -21,8 +21,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
-@Disabled
+@Autonomous(name = "Blue", group = "Autonomous")
 public class AutoSoloBlue extends LinearOpMode {
 
 
@@ -31,15 +30,12 @@ public class AutoSoloBlue extends LinearOpMode {
     HwMap hwMap = new HwMap();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-
     private final Pose start = poseFactory.of(82.5211, 132.3711, 90);
     private final Pose point1 = poseFactory.of(127, 133, 360);
     private final Pose point2Start = poseFactory.of(127, 133, 360);
     private final Pose point2 = poseFactory.of(102, 28, 270);
     private final Pose point3 = poseFactory.of(94, 12, 270);
 
-
-    // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 AutoCommands.Pollen_Shooting_Routine(),

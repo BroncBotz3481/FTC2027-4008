@@ -79,8 +79,6 @@ public class AutoCommands {
                     hwMap.intakeMain2.setPower(0);
                 });
     }
-
-
     public Command Simple_Intaking_Routine() {
 
         return Command.build()

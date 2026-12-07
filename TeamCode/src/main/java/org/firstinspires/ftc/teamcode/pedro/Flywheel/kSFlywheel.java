@@ -17,8 +17,6 @@ public class kSFlywheel extends OpMode {
     @Override
     public void init(){
         flywheel.init(hardwareMap);
-
-
     }
 
     @Override

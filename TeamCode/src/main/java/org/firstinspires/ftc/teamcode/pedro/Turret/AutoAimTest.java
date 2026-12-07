@@ -248,20 +248,11 @@ public class AutoAimTest extends OpMode {
     }
 
 
-    // ---------------------------------------------------------
-    // HELPER METHODS
-    // ---------------------------------------------------------
-
-    // Normalizes an angle into the range -180 to +180 degrees.
     private double normalizeDegrees(double degrees) {
-
         return ((degrees + 180) % 360 + 360) % 360 - 180;
     }
-
-
     // Keeps a value within a specified minimum and maximum.
     private double clip(double value, double min, double max) {
-
         return Math.max(min, Math.min(max, value));
     }
 }

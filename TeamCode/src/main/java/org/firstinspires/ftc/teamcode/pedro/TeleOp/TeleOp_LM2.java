@@ -13,9 +13,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
 @TeleOp(group = "TeleOp")
-
-
 public class TeleOp_LM2 extends OpMode {
+
+
 
     HwMap hwMap = new HwMap();
 
@@ -23,21 +23,19 @@ public class TeleOp_LM2 extends OpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor NectarShooter = null;
-    private double kS = 0.05, kV = 0.000151, kP = 0.0025;
+    private double kS = 0.066, kV = 0.0001715, kP = 0.005;
 
     double hiveX = 56.14;
     double hiveY = 59.47;
 
+    double distance = 0;
+
     double TargetVelocityRegression = 0;
 
-    double TargetVelocity = 1250;
-
-    double curX = 0;
-    double curY = 0;
     private final PoseFactory p = PoseFactory.degrees();
 
-    private final Pose startPose = p.of(59, 8, 90);
-    private final Pose resetPose = p.of(132.5, 8.2, 180);
+    private final Pose startPose = p.of(59, 8, 180);
+    private final Pose resetPose = p.of(8.9, 8.25, 0);
 
 
     @Override
@@ -46,18 +44,8 @@ public class TeleOp_LM2 extends OpMode {
 
         follower = Constants.create(hardwareMap);
         hwMap.Map(hardwareMap);
+        follower.setPose(startPose);
 
-
-//        hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
-//        hwMap.gateNectar.setPosition(hwMap.gateNectarOpenPos);
-//        hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
-//        hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
-//        hwMap.flowerIntake.setPosition(hwMap.flowerIntakeInspectionPos);
-////        hwMap.HoodNectar.setPosition(hwMap.NectarHoodDefaultPose);
-////        hwMap.HoodPollen.setPosition(hwMap.PollenHoodDefaultPose);
-//        NectarShooter = hardwareMap.get(DcMotorEx.class, "NectarShooter");
-//        hwMap.HoodPollen.setPosition(hwMap.PollenHoodIncrementPose);
-//        hwMap.HoodNectar.setPosition(hwMap.NectarHoodIncrementPose);
 
     }
 
@@ -71,15 +59,21 @@ public class TeleOp_LM2 extends OpMode {
     @Override
     public void loop() {
 
+
+
         follower.update();
         Pose robotPose = follower.pose();
 
         double x = robotPose.x();
         double y = robotPose.y();
 
+        double distance = Math.hypot(hiveX - x, hiveY - y);
         //gamepad1
 
 
+        double TargetVelocity = 0.186064 * Math.pow(distance, 2)
+                - 18.68132 * distance
+                + 1621.90185;
 
         if (gamepad1.right_trigger > 0.2) {
             hwMap.intakeMain1.setPower(hwMap.intakePower);
@@ -102,10 +96,6 @@ public class TeleOp_LM2 extends OpMode {
         if (gamepad1.y) {
             follower.setPose(resetPose);
         }
-
-
-
-
         if (gamepad2.right_bumper) {
             hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
         }
