@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.mechanisms.InterpolatingDoubleTreeMap;
+import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
@@ -24,15 +24,17 @@ public class IDTM_TeleOp extends OpMode {
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
 
-    private final Pose startPose = p.of(59, 8, 270);
-  //  private final Pose resetPose = p.of(9, 8, 90);
+
+  //  private final Pose startPose = p.of(59, 8, 270);
+    private final Pose resetPose = p.of(9, 8, 90);
+
+    private int turretZeroOffset = 0;
 
 
     double hiveX = 56.14;
     double hiveY = 59.47;
     private double kPTurret = 0.000253;
 
-    // How close the turret must be to its target before stopping
     private double tolerance = 10;
 
     // Current turret encoder position
@@ -49,15 +51,32 @@ public class IDTM_TeleOp extends OpMode {
     HwMap hwMap = new HwMap();
 
     @Override
+    public void start() {
+        if (OpModeStorage.autonomousEndPose != null) {
+            follower.setPose(OpModeStorage.autonomousEndPose);
+        }
+        follower.update();
+    }
+
+    @Override
     public void init() {
         follower = Constants.create(hardwareMap);
         hwMap.Map(hardwareMap);
-        follower.setPose(startPose);
+      //  follower.setPose(auto);
         hwMap.intakeMain2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        hwMap.intakeMain2.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        follower.setPose(startPose);
+       // hwMap.intakeMain2.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+      //  follower.setPose(startPose);
 
         hwMap.Map(hardwareMap);
+
+        if (OpModeStorage.turretZeroedInAuto) {
+            // Keep the exact zero reference from before Auto started
+            turretZeroOffset = OpModeStorage.turretZeroTicks;
+        } else {
+            // Standalone TeleOp practice run (no Auto ran first): zero at current spot
+            turretZeroOffset = hwMap.intakeMain2.getCurrentPosition();
+        }
+
         //Distance in one column and speed in the other
 //        shooterMap.put(47, 1180);
 //        shooterMap.put(49, 1170);
@@ -83,7 +102,6 @@ public class IDTM_TeleOp extends OpMode {
         shooterMap.put(65.5, 1200);
         shooterMap.put(68.1, 1225);
         shooterMap.put(70,  1225);
-
     }
 
     @Override
@@ -93,7 +111,6 @@ public class IDTM_TeleOp extends OpMode {
 
         double x = robotPose.x();
         double y = robotPose.y();
-
 
         double distance = Math.hypot(hiveX - x, hiveY - y);
 
@@ -106,10 +123,15 @@ public class IDTM_TeleOp extends OpMode {
         double fb = error * kP;
         double power = ff + fb;
 
-        if (gamepad1.b) {
+        if (gamepad2.dpad_down) {
+            turretZeroOffset = hwMap.intakeMain2.getCurrentPosition();
+            OpModeStorage.turretZeroTicks = turretZeroOffset;
+        }
+
+        if (gamepad2.b) {
             hwMap.PollenShooterRight.setPower(power);
             hwMap.PollenShooterLeft.setPower(power);
-        } else {
+        } else if(gamepad2.y) {
             hwMap.PollenShooterRight.setPower(0);
             hwMap.PollenShooterLeft.setPower(0);
         }
@@ -120,28 +142,48 @@ public class IDTM_TeleOp extends OpMode {
         } else if (gamepad1.left_trigger > 0.2) {
             hwMap.intakeMain1.setPower(hwMap.intakeSpitPower);
             hwMap.intakeMain2.setPower(hwMap.intakeSpitPower);
-        } else {
-            hwMap.intakeMain1.setPower(0);
-            hwMap.intakeMain2.setPower(0);
+        } else if(gamepad2.right_trigger > 0.2) {
+            hwMap.intakeMain1.setPower(hwMap.intakePower);
+            hwMap.intakeMain2.setPower(hwMap.intakePower);
         }
-        if (gamepad1.right_bumper) {
+        else if(gamepad2.left_trigger > 0.2) {
+            hwMap.intakeMain1.setPower(hwMap.intakeSpitPower);
+            hwMap.intakeMain2.setPower(hwMap.intakeSpitPower);
+        }
+
+
+
+
+        if (gamepad1.left_bumper) {
+            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos);
+        } else if (gamepad1.right_bumper) {
+            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeBasePos);
+        } else if (gamepad1.dpad_up) {
+            hwMap.flowerIntake.setPosition(hwMap.flowerIntakeInspectionPos);
+        }
+
+        if (gamepad2.right_bumper) {
             hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
         }
 
-        if (gamepad1.left_bumper) {
+        if (gamepad2.left_bumper) {
             hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
         }
 
+        if(gamepad1.y){
+            follower.setPose(resetPose);
+        }
 
+        if(gamepad1.dpad_down){
+            hwMap.turretservo1.setPower(0);
+            hwMap.turretservo2.setPower(0);
+        }
 
-        // Update PedroPathing
         follower.update();
 
         // Get the robot's current pose
         double currentX = robotPose.x();
         double currentY = robotPose.y();
-
-
         // -----------------------------------------------------
         // ALLIANCE AND HIVE SELECTION
         // -----------------------------------------------------
@@ -167,7 +209,6 @@ public class IDTM_TeleOp extends OpMode {
             }
 
         } else {
-
             // BLUE ALLIANCE
 
             if (currentY < 72) {
@@ -183,7 +224,6 @@ public class IDTM_TeleOp extends OpMode {
                 hiveY = 86;
             }
         }
-
         double dx = hiveX - currentX;
         double dy = hiveY - currentY;
 
@@ -191,20 +231,14 @@ public class IDTM_TeleOp extends OpMode {
 
             calculatedAngle = Math.toDegrees(Math.atan2(dy, dx));
 
-
-
-
-
-        // Get the robot's current heading in degrees.
         double heading = Math.toDegrees(robotPose.heading());
 
         // Your original turret starting-angle calculation.
-        double turretStartingAngle = heading + 180;
+        double turretStartingAngle = heading - 90;
 
         // Calculate the angle the turret needs to turn.
         // Normalize it so the result stays between -180 and +180.
         turnAngle = normalizeDegrees(calculatedAngle - turretStartingAngle);
-
 
         double ticksPerDegree = 16834 / 360.0;
 
@@ -230,58 +264,22 @@ public class IDTM_TeleOp extends OpMode {
             hwMap.turretservo2.setPower(turretPower);
 
         } else {
-
             // Stop the turret once it is within tolerance.
             hwMap.turretservo1.setPower(0);
             hwMap.turretservo2.setPower(0);
         }
 
-
-
-
-
-
-
-
-        double max;
-        double axial = -gamepad1.left_stick_y;
-        double lateral = gamepad1.left_stick_x;
-        double yaw = gamepad1.right_stick_x;
-
-        double frontLeftPower = axial + lateral + yaw;
-        double frontRightPower = axial - lateral - yaw;
-        double backLeftPower = axial - lateral + yaw;
-        double backRightPower = axial + lateral - yaw;
-
-        // Normalize the values so no wheel power exceeds 100%
-        // This ensures that the robot maintains the desired motion.
-        max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-        max = Math.max(max, Math.abs(backLeftPower));
-        max = Math.max(max, Math.abs(backRightPower));
-
-        if (max > 1.0) {
-            frontLeftPower /= max;
-            frontRightPower /= max;
-            backLeftPower /= max;
-            backRightPower /= max;
-        }
-
-        hwMap.DriveLeftFront.setPower(frontLeftPower);
-        hwMap.DriveRightFront.setPower(frontRightPower);
-        hwMap.DriveLeftBack.setPower(backLeftPower);
-        hwMap.DriveRightBack.setPower(backRightPower);
-
-        telemetry.addData("X", x);
-        telemetry.addData("Y", y);
-        telemetry.addData("Left Velocity", hwMap.PollenShooterLeft.getVelocity());
-        telemetry.addData("Right Velocity", hwMap.PollenShooterRight.getVelocity());
-        telemetry.addData("Distance", distance);
-        telemetry.addData("Target", targetVelocity);
-
-        telemetry.update();
-        telemetry.update();
+            DrivePowers powers = ManualDrive.fieldCentric(
+                    -gamepad1.left_stick_y,
+                    gamepad1.left_stick_x,
+                    gamepad1.right_stick_x,
+                    follower.pose().heading()
+            );
+            follower.manual(powers);
+            follower.update();
 
     }
+
     private double normalizeDegrees ( double degrees){
         return ((degrees + 180) % 360 + 360) % 360 - 180;
     }
@@ -289,7 +287,4 @@ public class IDTM_TeleOp extends OpMode {
     private double clip ( double value, double min, double max){
         return Math.max(min, Math.min(max, value));
     }
-
-
-
 }

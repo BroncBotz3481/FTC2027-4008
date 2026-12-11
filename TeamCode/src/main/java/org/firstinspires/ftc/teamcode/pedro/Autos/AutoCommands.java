@@ -139,11 +139,4 @@ public class AutoCommands {
     Command WaitForMiAmor = waitUntil(()-> hwMap.PollenShooterLeft.getVelocity() > 1400);
 
 
-//    public Command DeBounceTest_wPedro() {
-//        return Command.build()
-//                .setStart(() -> {
-//                });
-//
-//    }
-
 }

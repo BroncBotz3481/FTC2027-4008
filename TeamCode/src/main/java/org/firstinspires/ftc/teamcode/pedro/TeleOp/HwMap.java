@@ -33,7 +33,7 @@ public class HwMap {
 //    public double gateNectarOpenPos = 0.02;
 
     public double flowerIntakeInspectionPos = 0.46;
-    public double flowerIntakeIntakingPos = 0.05;
+    public double flowerIntakeIntakingPos = 0.03;
     public double flowerIntakeBasePos = 0.38;
 
     //Turret
@@ -51,6 +51,7 @@ public class HwMap {
     public double turretServo2InspectionPos = 0.116;
 
 
+    private double kS = 0.066, kV = 0.0001715, kP = 0.005;
 
 
 
@@ -61,6 +62,9 @@ public class HwMap {
     //Hood
     public double NectarHoodDefaultPose = 0.5;
     public double NectarHoodIncrementPose = 0.460;
+
+    double TargetVelocity = 1200;
+
 
     public double PollenHoodDefaultPose = 0.45;
     public double PollenHoodOtherDefault = 0.475;
@@ -100,6 +104,8 @@ public class HwMap {
 
 
     public void Map(com.qualcomm.robotcore.hardware.HardwareMap hardwareMap) {
+
+
 
 
         hwMap = hardwareMap;
@@ -175,6 +181,10 @@ public class HwMap {
         turretservo2.setDirection(CRServo.Direction.REVERSE);
 //        HoodPollen.setDirection(Servo.Direction.REVERSE);
 //        HoodNectar.setDirection(Servo.Direction.REVERSE);
+
+
+
+      //double doubleFinalPower = power;
 
 
     }
