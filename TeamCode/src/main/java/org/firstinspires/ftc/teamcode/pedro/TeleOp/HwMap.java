@@ -11,10 +11,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class HwMap {
 
-    //TODO: May need to change Servos for turret and hood to be different
-
-
-
     public DcMotorEx PollenShooterLeft, PollenShooterRight = null;
     public  DcMotor intakeMain1, intakeMain2 = null;
     public Servo flowerIntake,gatePollen,gateNectar,HoodNectar , HoodPollen = null;
@@ -29,35 +25,15 @@ public class HwMap {
     public double gatePollenClosePos = 0.11;
     public double gatePollenOpenPos = 0.3;
 
-//    public double gateNectarClosePos = 0;
-//    public double gateNectarOpenPos = 0.02;
 
     public double flowerIntakeInspectionPos = 0.46;
     public double flowerIntakeIntakingPos = 0.03;
-    public double flowerIntakeBasePos = 0.38;
+    public double flowerIntakeBasePos = 0.37;
 
-    //Turret
-    public double turretServo1DefaultPos = 0.145;
-    public double turretServo2DefaultPos = 0.145;
-
-
-    public double turretServo1FacingControlHub = 0.218;
-    public double turretServo2FacingControlHub = 0.218;
-
-    public double turretServo1FacingExpansionHub = 0.108;
-    public double turretServo2FacingExpansionHub = 0.108;
-
-    public double turretServo1InspectionPos = 0.116;
-    public double turretServo2InspectionPos = 0.116;
 
 
     private double kS = 0.066, kV = 0.0001715, kP = 0.005;
 
-
-
-
-    public double turretServo1CalculatedPose= 0;
-    public double turretServo2CalculatedPose= 0;
 
     //Hood
     public double NectarHoodDefaultPose = 0.5;
@@ -70,7 +46,6 @@ public class HwMap {
     public double PollenHoodOtherDefault = 0.475;
     public double PollenHoodIncrementPose = 0.260;
 
-    public GoBildaPinpointDriver pinpoint = null;
 
     public double intakePower = -0.8;
     public double intakePowerZero = 0;
@@ -104,6 +79,8 @@ public class HwMap {
 
 
     public void Map(com.qualcomm.robotcore.hardware.HardwareMap hardwareMap) {
+
+
 
 
 
@@ -173,18 +150,13 @@ public class HwMap {
         DriveLeftFront.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         DriveLeftFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-       // gatePollen.setDirection(Servo.Direction.REVERSE);
-
-        pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
-//
         turretservo1.setDirection(CRServo.Direction.REVERSE);
         turretservo2.setDirection(CRServo.Direction.REVERSE);
-//        HoodPollen.setDirection(Servo.Direction.REVERSE);
-//        HoodNectar.setDirection(Servo.Direction.REVERSE);
 
 
 
-      //double doubleFinalPower = power;
+
+
 
 
     }

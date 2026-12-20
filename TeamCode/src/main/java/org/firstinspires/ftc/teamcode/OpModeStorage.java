@@ -9,5 +9,5 @@ public class OpModeStorage {
     public static Pose autonomousEndPose = new Pose(0, 0, 0);
     public static int turretZeroTicks = 0;
     public static boolean turretZeroedInAuto = false;
-    
+
 }

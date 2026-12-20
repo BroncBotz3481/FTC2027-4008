@@ -3,16 +3,18 @@ package org.firstinspires.ftc.teamcode.pedro.Autos;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 
 public class AutoCommands {
 
-  //  private HwMap hwMap;
+    //  private HwMap hwMap;
     private Follower follower;
 
 
@@ -20,123 +22,251 @@ public class AutoCommands {
     private ElapsedTime intakeTimer = new ElapsedTime();
     private ElapsedTime IntakingPhaseTimer = new ElapsedTime();
 
+
+    private boolean isRedAlliance = true;
+
+    private double hiveX = 0;
+    private double hiveY = 0;
+
+    private double kPTurret = 0.000253;
+    private double tolerance = 100;
+
+    private double calculatedAngle = 0;
+    private double turnAngle = 0;
+
+    private double targetTicks = 0;
+    private double curPos = 0;
+    private double errorTurret = 0;
+    private double turretPower = 0;
+
+    private final double ticksPerDegree = 16834 / 360.0;
+
+    private double kS = 0.066, kV = 0.0001715, kP = 0.005;
+    public double power;
+
+    public double TargetVelocity = 1160;
+
     private ElapsedTime GateTimer = new ElapsedTime();
 
     HwMap hwMap = new HwMap();
 
 
-    public double curPollenShooterVelocity =hwMap.PollenShooterLeft.getVelocity();
-
-    // Constructor to receive your hardware map and follower instance
-    public AutoCommands(HwMap hwMap, Follower follower) {
-      //  hwMap.Map(new HardwareMap(hwMap));
-        this.hwMap = hwMap;
-        this.follower = follower;
-    }
-
     public Command Pollen_Shooting_Routine() {
         return Command.build()
+
                 .setStart(() -> {
                     shooterTimer.reset();
                 })
+
                 .setExecute(() -> {
 
-                    hwMap.PollenShooterLeft.setVelocity(hwMap.PollenShooterTargetVelocity);
-                    hwMap.PollenShooterRight.setVelocity(hwMap.PollenShooterTargetVelocity);
-                    waitMs(2000);
-                    hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
-                    hwMap.intakeMain1.setPower(hwMap.intakePower);
-                    hwMap.intakeMain2.setPower(hwMap.intakePower);
+                    double currentVelocity = hwMap.PollenShooterRight.getVelocity();
+                    double error = TargetVelocity - currentVelocity;
 
+                    double ff = (kV * TargetVelocity) + kS;
+                    double fb = error * kP;
 
+                    power = fb + ff;
+
+                    hwMap.PollenShooterLeft.setPower(power);
+                    hwMap.PollenShooterRight.setPower(power);
                 })
-                .setDone(() -> shooterTimer.milliseconds() >= 5000)
+
+                .setDone(() -> shooterTimer.milliseconds() >= 2000)
+
                 .setEnd(endCondition -> {
-                    hwMap.PollenShooterLeft.setVelocity(0);
-                    hwMap.PollenShooterRight.setVelocity(0);
+                    hwMap.PollenShooterLeft.setPower(0);
+                    hwMap.PollenShooterRight.setPower(0);
                 })
-                .requiring(hwMap.PollenShooterLeft,
+
+                .requiring(
+                        hwMap.PollenShooterLeft,
                         hwMap.PollenShooterRight,
-                        hwMap.intakeMain1,
-                        hwMap.intakeMain2,
-                        hwMap.gatePollen);
+                        hwMap.gatePollen
+                );
     }
 
-    public Command Flower_Intaking_Routine() {
+
+    Command Simple_Intaking_Routine() {
+
         return Command.build()
+
                 .setStart(() -> {
-                    intakeTimer.reset();
-                    hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
-                    hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos);
+                    IntakingPhaseTimer.reset();
                 })
+
                 .setExecute(() -> {
                     hwMap.intakeMain1.setPower(hwMap.intakePower);
                     hwMap.intakeMain2.setPower(hwMap.intakePower);
                 })
-                .setDone(() -> intakeTimer.milliseconds() >= 5000)
+
+                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 1250)
+
                 .setEnd(endCondition -> {
                     hwMap.intakeMain1.setPower(0);
                     hwMap.intakeMain2.setPower(0);
                 });
     }
-    public Command Simple_Intaking_Routine() {
 
+
+    Command WallIntake() {
         return Command.build()
+
                 .setStart(() -> {
                     IntakingPhaseTimer.reset();
                     hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
+
                     // hwMap.gateNectar.setPosition(hwMap.gateNectarClosePos);
                 })
+
                 .setExecute(() -> {
                     hwMap.intakeMain1.setPower(hwMap.intakePower);
                     hwMap.intakeMain2.setPower(hwMap.intakePower);
                 })
-                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 5000)
+
+                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 1500)
+
                 .setEnd(endCondition -> {
                     hwMap.intakeMain1.setPower(0);
                     hwMap.intakeMain2.setPower(0);
                 });
-
     }
 
 
-    //Backup Simple Commands for on the fly autos can be used in TeleOp as well
-    Command flowerIntakeSetPosition = instant(() -> hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos));
+    public Command TurretTrackingRoutine() {
 
-    //the intakes should be parallel
-    Command IntakeMain1Run = instant(()-> hwMap.intakeMain1.setPower(hwMap.intakePower));
-    Command IntakeMain2Run = instant(()-> hwMap.intakeMain2.setPower(hwMap.intakePower));
+        return Command.build()
+
+                .setExecute(() -> {
+
+                    // Get current robot position
+                    Pose robotPose = follower.pose();
+
+                    double x = robotPose.x();
+                    double y = robotPose.y();
+
+                    // Select hive based on alliance and robot Y
+                    if (isRedAlliance) {
+
+                        if (y < 72) {
+                            hiveX = 57.5;
+                            hiveY = 58;
+                        } else {
+                            hiveX = 57.5;
+                            hiveY = 86;
+                        }
+
+                    } else {
+
+                        if (y < 72) {
+                            hiveX = 84;
+                            hiveY = 58;
+                        } else {
+                            hiveX = 84;
+                            hiveY = 86;
+                        }
+                    }
+
+                    // Calculate angle between robot and hive
+                    double dx = hiveX - x;
+                    double dy = hiveY - y;
+
+                    calculatedAngle = Math.toDegrees(
+                            Math.atan2(dy, dx)
+                    );
+
+                    // Get robot heading
+                    double heading = Math.toDegrees(
+                            robotPose.heading()
+                    );
+
+                    // Calculate turret target angle
+                    double turretStartingAngle = heading + 180;
+
+                    turnAngle = normalizeDegrees(
+                            calculatedAngle - turretStartingAngle
+                    );
+
+                    // Convert target angle to encoder ticks
+                    curPos = hwMap.intakeMain2.getCurrentPosition();
+
+                    targetTicks = ticksPerDegree * turnAngle;
+
+                    // Calculate turret error
+                    errorTurret = targetTicks - curPos;
+
+                    // PID proportional control
+                    turretPower = errorTurret * kPTurret;
+
+                    turretPower = clip(turretPower, -1, 1);
+
+                    // Move turret
+                    if (Math.abs(errorTurret) > tolerance) {
+
+                        hwMap.turretservo1.setPower(turretPower);
+                        hwMap.turretservo2.setPower(turretPower);
+
+                    } else {
+
+                        hwMap.turretservo1.setPower(0);
+                        hwMap.turretservo2.setPower(0);
+                    }
+                })
+
+                // Keep tracking for the entire autonomous
+                .setDone(() -> false)
+
+                .setEnd(endCondition -> {
+
+                    hwMap.turretservo1.setPower(0);
+                    hwMap.turretservo2.setPower(0);
+
+                })
+
+                .requiring(
+                        hwMap.turretservo1,
+                        hwMap.turretservo2
+                );
+    }
+
+    // ---------------------------------------------------------
+    // ANGLE AND POWER HELPERS
+    // ---------------------------------------------------------
+
+    private double normalizeDegrees(double degrees) {
+        return ((degrees + 180) % 360 + 360) % 360 - 180;
+    }
+
+    private double clip(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
+    }
 
 
-    Command IntakeMain1Spit = instant(()-> hwMap.intakeMain1.setPower(hwMap.intakeSpitPower));
-    Command IntakeMain2Spit= instant(()-> hwMap.intakeMain2.setPower(hwMap.intakeSpitPower));
+    Command OpenGate = instant(
+            () -> hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos)
+    );
 
-    Command ShooterPollenRun =  instant(()-> hwMap.PollenShooterLeft.setVelocity(hwMap.PollenShooterTargetVelocity));
-    // Command ShooterNectarRun =  instant(()-> hwMap.NectarShooter.setVelocity(hwMap.NectarShooterTargetVelocity));
+    Command CloseGate = instant(
+            () -> hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos)
+    );
 
-    //gate-may run in parallel or separately idk yet
-    Command PollenGateOpen =  instant(()-> hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos));
-    // Command NectarGateOpen =  instant(()-> hwMap.gateNectar.setPosition(hwMap.gateNectarOpenPos));
+    Command FlowerUp = instant(
+            () -> hwMap.flowerIntake.setPosition(hwMap.flowerIntakeBasePos)
+    );
 
-    Command PollenGateClose =  instant(()-> hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos));
-    //  Command NectarGateClose =  instant(()-> hwMap.gateNectar.setPosition(hwMap.gateNectarClosePos));
+    Command FlowerDown = instant(
+            () -> hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos)
+    );
+    Command Shoot = parallel(
+            OpenGate,
+            Pollen_Shooting_Routine(),
+            Simple_Intaking_Routine()
+    );
 
+    Command WallIntaking = parallel(
+            WallIntake()
+    );
 
-    //Turret Stuff need to change for sure later
-    //Run in parallel
-//    Command TurretServo1Reset  =  instant(()-> hwMap.turretservo1.setPosition(hwMap.turretServo1DefaultPos));
-//    Command TurretServo2Reset  =  instant(()-> hwMap.turretservo2.setPosition(hwMap.turretServo2DefaultPos));
-
-
-    Command HoodPollenReset = instant(()-> hwMap.HoodPollen.setPosition(hwMap.PollenHoodDefaultPose));
-    Command HoodNectarReset = instant(() -> hwMap.HoodNectar.setPosition(hwMap.NectarHoodDefaultPose));
-
-    Command Chill = waitMs(12000);
-
-    Command Close_Gate = instant(() -> hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos));
-
-
-    Command WaitForMiAmor = waitUntil(()-> hwMap.PollenShooterLeft.getVelocity() > 1400);
 
 
 }
