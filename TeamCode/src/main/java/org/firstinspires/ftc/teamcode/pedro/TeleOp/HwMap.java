@@ -12,7 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class HwMap {
 
     public DcMotorEx PollenShooterLeft, PollenShooterRight = null;
-    public  DcMotor intakeMain1, intakeMain2 = null;
+    public  DcMotorEx intakeMain1, intakeMain2 = null;
     public Servo flowerIntake,gatePollen,gateNectar,HoodNectar , HoodPollen = null;
     public CRServo turretservo1,turretservo2 = null;
 
@@ -87,7 +87,7 @@ public class HwMap {
 
         hwMap = hardwareMap;
 
-        intakeMain1 = hwMap.get(DcMotor.class, "intakeMainLeft");//
+        intakeMain1 = hwMap.get(DcMotorEx.class, "intakeMainLeft");//
         intakeMain2 = hwMap.get(DcMotorEx.class,"intakeMainRight");//
         PollenShooterLeft = hwMap.get(DcMotorEx.class, "PL");
         PollenShooterRight = hwMap.get(DcMotorEx.class, "PR");

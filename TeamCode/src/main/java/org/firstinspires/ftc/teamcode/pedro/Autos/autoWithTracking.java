@@ -29,6 +29,9 @@ import org.firstinspires.ftc.teamcode.mechanisms.InterpolatingDoubleTreeMap;
 @Autonomous(name = "autoWithTracking", group = "Autonomous")
 public class autoWithTracking extends OpMode {
 
+
+    private AutoCommands autoCommands;
+
     // ---------------------------------------------------------
     // SHOOTER
     // ---------------------------------------------------------
@@ -56,6 +59,8 @@ public class autoWithTracking extends OpMode {
     HwMap hwMap = new HwMap();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
+
+    //AutoCommands autoCommands = new AutoCommands();
 
     // ---------------------------------------------------------
     // TURRET TRACKING

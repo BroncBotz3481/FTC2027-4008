@@ -6,9 +6,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-
-@TeleOp(name="Servo Test", group="TeleOp")
 @Disabled
+@TeleOp(name="Servo Test", group="TeleOp")
 
 public class Five_TurnServoTestBoreEncoder extends OpMode {
 

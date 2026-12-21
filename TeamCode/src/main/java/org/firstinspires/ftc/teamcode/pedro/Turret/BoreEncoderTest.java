@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro.Turret;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -7,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 
-
+@Disabled
 @TeleOp(name="BoreTestPos", group="OpMode")
 
 public class BoreEncoderTest extends OpMode {

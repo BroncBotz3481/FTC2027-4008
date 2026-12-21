@@ -8,50 +8,68 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 
-public class AutoCommands {
 
-    //  private HwMap hwMap;
+
+public class AutoCommands  {
+
     private Follower follower;
 
 
-    private ElapsedTime shooterTimer = new ElapsedTime();
-    private ElapsedTime intakeTimer = new ElapsedTime();
-    private ElapsedTime IntakingPhaseTimer = new ElapsedTime();
+    public AutoCommands(Follower follower, HwMap hwMap) {
+        this.follower = follower;
+        this.hwMap = hwMap;
+    }
 
 
-    private boolean isRedAlliance = true;
 
-    private double hiveX = 0;
-    private double hiveY = 0;
+    public  ElapsedTime shooterTimer = new ElapsedTime();
+    public ElapsedTime intakeTimer = new ElapsedTime();
+    public ElapsedTime IntakingPhaseTimer = new ElapsedTime();
 
-    private double kPTurret = 0.000253;
-    private double tolerance = 100;
 
-    private double calculatedAngle = 0;
-    private double turnAngle = 0;
 
-    private double targetTicks = 0;
-    private double curPos = 0;
-    private double errorTurret = 0;
-    private double turretPower = 0;
 
-    private final double ticksPerDegree = 16834 / 360.0;
+    public boolean isRedAlliance = true;
 
-    private double kS = 0.066, kV = 0.0001715, kP = 0.005;
+    public double hiveX = 0;
+    public double hiveY = 0;
+
+    public double kPTurret = 0.000253;
+    public double tolerance = 100;
+
+    public double calculatedAngle = 0;
+    public double turnAngle = 0;
+
+    public double targetTicks = 0;
+    public double curPos = 0;
+    public double errorTurret = 0;
+    public double turretPower = 0;
+
+    public final double ticksPerDegree = 16834 / 360.0;
+
+    public double kS = 0.066, kV = 0.0001715, kP = 0.005;
     public double power;
 
     public double TargetVelocity = 1160;
 
-    private ElapsedTime GateTimer = new ElapsedTime();
+    public ElapsedTime GateTimer = new ElapsedTime();
 
     HwMap hwMap = new HwMap();
 
 
+    //  private HwMap hwMap;
+
+
+
+
+
     public Command Pollen_Shooting_Routine() {
+
         return Command.build()
 
                 .setStart(() -> {
@@ -59,7 +77,6 @@ public class AutoCommands {
                 })
 
                 .setExecute(() -> {
-
                     double currentVelocity = hwMap.PollenShooterRight.getVelocity();
                     double error = TargetVelocity - currentVelocity;
 
@@ -87,7 +104,7 @@ public class AutoCommands {
     }
 
 
-    Command Simple_Intaking_Routine() {
+    public Command Simple_Intaking_Routine() {
 
         return Command.build()
 
@@ -109,7 +126,7 @@ public class AutoCommands {
     }
 
 
-    Command WallIntake() {
+    public Command WallIntake() {
         return Command.build()
 
                 .setStart(() -> {
@@ -135,11 +152,11 @@ public class AutoCommands {
 
     public Command TurretTrackingRoutine() {
 
+
         return Command.build()
 
                 .setExecute(() -> {
 
-                    // Get current robot position
                     Pose robotPose = follower.pose();
 
                     double x = robotPose.x();
@@ -242,28 +259,30 @@ public class AutoCommands {
     }
 
 
-    Command OpenGate = instant(
-            () -> hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos)
+    public Command OpenGate = instant(
+            () ->
+                    hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos)
     );
 
-    Command CloseGate = instant(
+    public Command CloseGate = instant(
             () -> hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos)
     );
 
-    Command FlowerUp = instant(
+    public Command FlowerUp = instant(
             () -> hwMap.flowerIntake.setPosition(hwMap.flowerIntakeBasePos)
     );
 
-    Command FlowerDown = instant(
+    public Command FlowerDown = instant(
             () -> hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos)
     );
-    Command Shoot = parallel(
-            OpenGate,
+    public Command Shoot = parallel(
+
+    OpenGate,
             Pollen_Shooting_Routine(),
             Simple_Intaking_Routine()
     );
 
-    Command WallIntaking = parallel(
+    public Command WallIntaking = parallel(
             WallIntake()
     );
 

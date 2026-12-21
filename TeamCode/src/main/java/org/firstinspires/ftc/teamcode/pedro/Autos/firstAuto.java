@@ -48,31 +48,13 @@ public class firstAuto extends OpMode {
     // Red alliance poses
     private final Pose start = poseFactory.of(58, 8, 270);
 
-    private boolean isRedAlliance = true;
-
-    private double hiveX = 0;
-    private double hiveY = 0;
-
-    private double kPTurret = 0.000253;
-    private double tolerance = 100;
-
-    private double calculatedAngle = 0;
-    private double turnAngle = 0;
-
-    private double targetTicks = 0;
-    private double curPos = 0;
-    private double errorTurret = 0;
-    private double turretPower = 0;
-
-    private final double ticksPerDegree = 16834 / 360.0;
-
     // private final Pose corner = poseFactory.of(11, 8, 180);
 
     private final Pose toLineOfBalls = poseFactory.of(6, 10.5, 270);
     private final Pose toLineOfBallsControlPoint = poseFactory.of(29, 47, 0);
 
     private final Pose BackItUp_LineofBalls = poseFactory.of(6, 18.5, 270);
-    private final Pose IntakeBallsAgain = poseFactory.of(6, 10.1, 270);
+    private final Pose IntakeBallsAgain = poseFactory.of(6, 12, 270);
     private final Pose poseAtWallIntakingEnd = poseFactory.of(6, 10.5, 270);
 
     private final Pose GoToOtherSide = poseFactory.of(58.5, 132, 90);
@@ -84,7 +66,7 @@ public class firstAuto extends OpMode {
 //    private final Pose AlignToTheWall = poseFactory.of(58.5, 132, 90);
     private final Pose ToFlower = poseFactory.of(46.5, 110, 90);
 
-    private final Pose INTOTheFlower = poseFactory.of(46.5, 129, 90);
+    private final Pose INTOTheFlower = poseFactory.of(46.5, 127, 90);
     private final Pose AlignToWallPostFlower = poseFactory.of(58.5, 132, 90);
 
 
@@ -94,7 +76,7 @@ public class firstAuto extends OpMode {
     private Path startToWallIntake() {
         return Paths.curve(start, toLineOfBallsControlPoint, toLineOfBalls)
                 .constant(toLineOfBalls)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
     private Path ComeBackToIntakeAgain() {
@@ -130,7 +112,7 @@ public class firstAuto extends OpMode {
     public Path IntoTheFlower() {
         return Paths.line(ToFlower, INTOTheFlower)
                 .constant(INTOTheFlower)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.65));
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
     }
 
     public Path OuttheFlower() {
@@ -156,17 +138,14 @@ public class firstAuto extends OpMode {
                 FlowerUp,
                 Pollen_Shooting_Routine(),
                 Shoot,
-                Simple_Intaking_Routine(),
 
                 parallel(
-                        Simple_Intaking_Routine(),
                         WallIntaking,
                         follow(follower, startToWallIntake())
 
                 ),
 
                 parallel(
-                        Simple_Intaking_Routine(),
                         WallIntaking,
                         follow(follower, ComeBackToIntakeAgain())
                 ),
@@ -307,7 +286,7 @@ public class firstAuto extends OpMode {
                     hwMap.intakeMain2.setPower(hwMap.intakePower);
                 })
 
-                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 1250)
+                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 1500)
 
                 .setEnd(endCondition -> {
                     hwMap.intakeMain1.setPower(0);
@@ -337,115 +316,6 @@ public class firstAuto extends OpMode {
                     hwMap.intakeMain1.setPower(0);
                     hwMap.intakeMain2.setPower(0);
                 });
-    }
-
-
-    public Command TurretTrackingRoutine() {
-
-        return Command.build()
-
-                .setExecute(() -> {
-
-                    // Get current robot position
-                    Pose robotPose = follower.pose();
-
-                    double x = robotPose.x();
-                    double y = robotPose.y();
-
-                    // Select hive based on alliance and robot Y
-                    if (isRedAlliance) {
-
-                        if (y < 72) {
-                            hiveX = 57.5;
-                            hiveY = 58;
-                        } else {
-                            hiveX = 57.5;
-                            hiveY = 86;
-                        }
-
-                    } else {
-
-                        if (y < 72) {
-                            hiveX = 84;
-                            hiveY = 58;
-                        } else {
-                            hiveX = 84;
-                            hiveY = 86;
-                        }
-                    }
-
-                    // Calculate angle between robot and hive
-                    double dx = hiveX - x;
-                    double dy = hiveY - y;
-
-                    calculatedAngle = Math.toDegrees(
-                            Math.atan2(dy, dx)
-                    );
-
-                    // Get robot heading
-                    double heading = Math.toDegrees(
-                            robotPose.heading()
-                    );
-
-                    // Calculate turret target angle
-                    double turretStartingAngle = heading + 180;
-
-                    turnAngle = normalizeDegrees(
-                            calculatedAngle - turretStartingAngle
-                    );
-
-                    // Convert target angle to encoder ticks
-                    curPos = hwMap.intakeMain2.getCurrentPosition();
-
-                    targetTicks = ticksPerDegree * turnAngle;
-
-                    // Calculate turret error
-                    errorTurret = targetTicks - curPos;
-
-                    // PID proportional control
-                    turretPower = errorTurret * kPTurret;
-
-                    turretPower = clip(turretPower, -1, 1);
-
-                    // Move turret
-                    if (Math.abs(errorTurret) > tolerance) {
-
-                        hwMap.turretservo1.setPower(turretPower);
-                        hwMap.turretservo2.setPower(turretPower);
-
-                    } else {
-
-                        hwMap.turretservo1.setPower(0);
-                        hwMap.turretservo2.setPower(0);
-                    }
-                })
-
-                // Keep tracking for the entire autonomous
-                .setDone(() -> false)
-
-                .setEnd(endCondition -> {
-
-                    hwMap.turretservo1.setPower(0);
-                    hwMap.turretservo2.setPower(0);
-
-                })
-
-                .requiring(
-                        hwMap.turretservo1,
-                        hwMap.turretservo2
-                );
-    }
-
-    // ---------------------------------------------------------
-    // ANGLE AND POWER HELPERS
-    // ---------------------------------------------------------
-
-    private double normalizeDegrees(double degrees) {
-        return ((degrees + 180) % 360 + 360) % 360 - 180;
-    }
-
-    private double clip(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
     }
 
 
@@ -479,5 +349,4 @@ public class firstAuto extends OpMode {
     public void stop() {
         OpModeStorage.autonomousEndPose = follower.pose(); // Saves your position in that file
     }
-
 }
