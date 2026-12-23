@@ -18,6 +18,7 @@ import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -27,6 +28,7 @@ import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
 @Autonomous(name = "autoWithTrackingNew", group = "Autonomous")
+@Disabled
 public class autoWithTrackingNew extends OpMode {
 
 
@@ -57,11 +59,11 @@ public class autoWithTrackingNew extends OpMode {
 
     // private final Pose corner = poseFactory.of(11, 8, 180);
 
-    private final Pose toLineOfBalls = poseFactory.of(6, 10.5, 270);
+    private final Pose toLineOfBalls = poseFactory.of(10, 10.5, 270);
     private final Pose toLineOfBallsControlPoint = poseFactory.of(29, 47, 0);
 
-    private final Pose BackItUp_LineofBalls = poseFactory.of(6, 18.5, 270);
-    private final Pose IntakeBallsAgain = poseFactory.of(6, 10.1, 270);
+    private final Pose BackItUp_LineofBalls = poseFactory.of(10, 18.5, 270);
+    private final Pose IntakeBallsAgain = poseFactory.of(10, 10.1, 270);
     private final Pose poseAtWallIntakingEnd = poseFactory.of(6, 10.5, 270);
 
     private final Pose GoToOtherSide = poseFactory.of(58.5, 132, 90);
@@ -86,8 +88,7 @@ public class autoWithTrackingNew extends OpMode {
 
     private Path startToWallIntake() {
         return Paths.curve(start, toLineOfBallsControlPoint, toLineOfBalls)
-                .constant(toLineOfBalls)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
+                .constant(toLineOfBalls);
     }
 
     private Path ComeBackToIntakeAgain() {

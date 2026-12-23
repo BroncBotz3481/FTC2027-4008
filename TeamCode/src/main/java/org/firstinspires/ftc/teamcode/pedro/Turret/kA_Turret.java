@@ -23,7 +23,7 @@ public class kA_Turret extends OpMode {
 
     public double kP = 0.000280;
     public double kI = 0;
-    public double kD = 0;
+    public double kV = 0.000025;
     public double kS = 0.06;
 
 

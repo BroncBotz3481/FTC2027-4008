@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
@@ -73,6 +74,11 @@ public class HwMap {
 
     public double PollenShooterVelocityFar = 1100;
 
+    public  VoltageSensor voltageSensor;
+
+    public double NOMINAL_VOLTAGE = 13.0;
+
+
 
 
     com.qualcomm.robotcore.hardware.HardwareMap hwMap = null;
@@ -80,13 +86,9 @@ public class HwMap {
 
     public void Map(com.qualcomm.robotcore.hardware.HardwareMap hardwareMap) {
 
-
-
-
-
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         hwMap = hardwareMap;
-
         intakeMain1 = hwMap.get(DcMotorEx.class, "intakeMainLeft");//
         intakeMain2 = hwMap.get(DcMotorEx.class,"intakeMainRight");//
         PollenShooterLeft = hwMap.get(DcMotorEx.class, "PL");
@@ -128,7 +130,6 @@ public class HwMap {
         PollenShooterRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         PollenShooterRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         PollenShooterRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-//       PollenShooterRight.setVelocityPIDFCoefficients(150, 0, 0, 15.18);
 
         DriveLeftBack.setDirection(DcMotor.Direction.FORWARD);
         DriveLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -152,12 +153,6 @@ public class HwMap {
 
         turretservo1.setDirection(CRServo.Direction.REVERSE);
         turretservo2.setDirection(CRServo.Direction.REVERSE);
-
-
-
-
-
-
 
     }
 }

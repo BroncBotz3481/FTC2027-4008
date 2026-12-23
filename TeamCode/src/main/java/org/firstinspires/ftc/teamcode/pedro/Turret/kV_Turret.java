@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro.Turret;
 
+import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -19,7 +20,7 @@ public class kV_Turret extends OpMode {
 
 
 
-    public double TargetVelocity = 1000;
+    public double TargetVelocity = 0;
 
     public double kP = 0.000280;
     public double kI = 0;
@@ -29,7 +30,9 @@ public class kV_Turret extends OpMode {
     double maxTickPerSecond = 8851.42857143;
 
 
-    public double kV = (1/kS)/maxTickPerSecond;
+    public double mathpt1 = (1/kS);
+
+    double kV = mathpt1/maxTickPerSecond;
 
     //0.000058
 
@@ -46,25 +49,36 @@ public class kV_Turret extends OpMode {
 
     @Override
     public void loop(){
-        if(gamepad1.dpadRightWasPressed() && incrementsIdx <4){
+        if(gamepad2.dpadRightWasPressed() && incrementsIdx <4){
             incrementsIdx++;
         }
-        if(gamepad1.dpadLeftWasPressed() && incrementsIdx >0 ){
+        if(gamepad2.dpadLeftWasPressed() && incrementsIdx >0 ){
             incrementsIdx--;
         }
 
-        if(gamepad1.a){
-            TargetVelocity = 1250;
+        if(gamepad2.right_bumper){
+            TargetVelocity = 6000;
         }
-        else if(gamepad1.b){
+        else if(gamepad2.a){
+            TargetVelocity = 7000;
+        }
+        else if(gamepad2.b){
 
-            TargetVelocity = 1500;
+            TargetVelocity = 8000;
+        }
+        else if(gamepad2.x){
+
+            TargetVelocity = 9000;
+        }
+        else if(gamepad2.y){
+
+            TargetVelocity = 10000;
         }
 
         double currentStep = increments[incrementsIdx];
 
-        if(gamepad1.dpadUpWasPressed()){ kV += currentStep;}
-        if(gamepad1.dpadDownWasPressed()){ kV -= currentStep;}
+        if(gamepad2.dpadUpWasPressed()){ kV += currentStep;}
+        if(gamepad2.dpadDownWasPressed()){ kV -= currentStep;}
 
 
 
@@ -75,18 +89,21 @@ public class kV_Turret extends OpMode {
 
         double error = TargetVelocity - hwMap.intakeMain2.getVelocity();
         intergralSum += error * timer.seconds();
-        double feedforward =  kS;
+
+        double velocityTerm = kV * TargetVelocity;
+        double staticTerm =  kS*Math.signum(TargetVelocity);
 
         double feedback = (error * kP);
-        double derivative = (error - lastError)/timer.seconds();
-        double lastError = error;
+
         timer.reset();
 
-        hwMap.turretservo1.setPower(-feedback -intergralSum*kI);
-        hwMap.turretservo2.setPower(-feedback-intergralSum*kI);
+        hwMap.turretservo1.setPower(velocityTerm + staticTerm);
+
+        hwMap.turretservo2.setPower(velocityTerm + staticTerm );
 
         telemetry.addData("Step","%.6f",currentStep);
-        telemetry.addData("kP","%.6f",kI);
+        telemetry.addData("kV","%.6f",kV);
+        telemetry.addData("TargetVelocity","%.6f",TargetVelocity);
         telemetry.addData("Position",hwMap.intakeMain2.getVelocity());
         telemetry.addData("Error",error);
     }

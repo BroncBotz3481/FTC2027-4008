@@ -50,7 +50,7 @@ public class AutoAimTest extends OpMode {
     // ---------------------------------------------------------
 
     // Turret proportional constant
-    private double kPTurret = 0.000253;
+    private double kPTurret = 0.0001;
 
     // How close the turret must be to its target before stopping
     private double tolerance = 100;
@@ -217,6 +217,14 @@ public class AutoAimTest extends OpMode {
             hwMap.turretservo1.setPower(0);
             hwMap.turretservo2.setPower(0);
         }
+
+        follower.manual(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x
+        );
+
+        follower.update();
 
 
 

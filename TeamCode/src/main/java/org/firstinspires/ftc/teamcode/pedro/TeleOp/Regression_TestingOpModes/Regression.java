@@ -52,9 +52,9 @@ public class Regression extends LinearOpMode {
             double x = robotPose.x();
             double y = robotPose.y();
 
-            if (gamepad1.b){
-                hwMap.HoodPollen.setPosition(0.69);
-            }
+//            if (gamepad1.b){
+//                hwMap.HoodPollen.setPosition(0.69);
+//            }
             if (gamepad1.right_trigger > 0.2) {
                 hwMap.intakeMain1.setPower(hwMap.intakePower);
                 hwMap.intakeMain2.setPower(hwMap.intakePower);

@@ -345,7 +345,9 @@ public class IDTM_Test extends OpMode {
 
         telemetry.addData("Calculated Hive Angle", calculatedAngle);
         telemetry.addData("Turret Turn Angle", turnAngle);
-        telemetry.addData("targetV",hwMap.PollenShooterRight.getVelocity());
+        telemetry.addData("targetV",targetVelocity);
+
+        telemetry.addData("Actual_Velo",hwMap.PollenShooterRight.getVelocity());
         telemetry.update();
 
 

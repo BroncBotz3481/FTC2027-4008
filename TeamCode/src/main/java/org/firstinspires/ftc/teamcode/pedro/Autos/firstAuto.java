@@ -29,7 +29,7 @@ import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 @Autonomous(name = "firstAuto", group = "Autonomous")
 public class firstAuto extends OpMode {
 
-    public double TargetVelocity = 1160;
+    public double TargetVelocity = 1170;
     public double power;
 
     private Follower follower;
@@ -66,7 +66,7 @@ public class firstAuto extends OpMode {
 //    private final Pose AlignToTheWall = poseFactory.of(58.5, 132, 90);
     private final Pose ToFlower = poseFactory.of(46.5, 110, 90);
 
-    private final Pose INTOTheFlower = poseFactory.of(46.5, 127, 90);
+    private final Pose INTOTheFlower = poseFactory.of(46.5, 128.5, 90);
     private final Pose AlignToWallPostFlower = poseFactory.of(58.5, 132, 90);
 
 
@@ -179,16 +179,7 @@ public class firstAuto extends OpMode {
                 ),
 
 
-                parallel(
-                        WallIntaking,
-                        follow(follower,OuttheFlower())
-
-
-                ),
-                parallel(
-                        follow(follower, AlignToShootPart3()),
-                        FlowerUp
-                ),
+                OpenGate,
 
                 parallel(
                         Pollen_Shooting_Routine(),

@@ -61,6 +61,10 @@ public class AutoCommands  {
 
     HwMap hwMap = new HwMap();
 
+    double curVelo = hwMap.PollenShooterRight.getVelocity();
+
+    double error;
+
 
     //  private HwMap hwMap;
 
@@ -69,16 +73,14 @@ public class AutoCommands  {
 
 
     public Command Pollen_Shooting_Routine() {
-
         return Command.build()
 
                 .setStart(() -> {
-                    shooterTimer.reset();
+
                 })
 
                 .setExecute(() -> {
                     double currentVelocity = hwMap.PollenShooterRight.getVelocity();
-                    double error = TargetVelocity - currentVelocity;
 
                     double ff = (kV * TargetVelocity) + kS;
                     double fb = error * kP;
@@ -89,7 +91,10 @@ public class AutoCommands  {
                     hwMap.PollenShooterRight.setPower(power);
                 })
 
-                .setDone(() -> shooterTimer.milliseconds() >= 2000)
+                .setDone(() -> {
+                    double error = TargetVelocity - hwMap.PollenShooterRight.getVelocity();
+                    return Math.abs(error) < 100;
+                })
 
                 .setEnd(endCondition -> {
                     hwMap.PollenShooterLeft.setPower(0);

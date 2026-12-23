@@ -23,7 +23,7 @@ public class TeleOp_LM2 extends OpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor NectarShooter = null;
-    private double kS = 0.066, kV = 0.0001715, kP = 0.005;
+    private double kS = 0.108, kV = 0.000181, kP = 0.005;
 
     double hiveX = 56.14;
     double hiveY = 59.47;
@@ -36,6 +36,8 @@ public class TeleOp_LM2 extends OpMode {
 
     private final Pose startPose = p.of(59, 8, 180);
     private final Pose resetPose = p.of(8.9, 8.25, 0);
+
+    double TargetVelocity = 1200;
 
 
     @Override
@@ -71,9 +73,6 @@ public class TeleOp_LM2 extends OpMode {
         //gamepad1
 
 
-        double TargetVelocity = 0.186064 * Math.pow(distance, 2)
-                - 18.68132 * distance
-                + 1621.90185;
 
         if (gamepad1.right_trigger > 0.2) {
             hwMap.intakeMain1.setPower(hwMap.intakePower);
@@ -115,6 +114,9 @@ public class TeleOp_LM2 extends OpMode {
 //        double distance = Math.hypot(hiveX - x, hiveY - y);
 //
 //        TargetVelocity = distance * 3.46439 + 1050.95012;
+
+        double currentVoltage = hwMap.voltageSensor.getVoltage();
+
 //
 
         double currentVelocity = hwMap.PollenShooterRight.getVelocity();
@@ -123,10 +125,14 @@ public class TeleOp_LM2 extends OpMode {
         double fb = error * kP;
         double power = ff + fb;
 
+        double finalPower = ff+fb;
+
+        double finalCompensatedPower = finalPower* (hwMap.NOMINAL_VOLTAGE / currentVoltage);
+
 
         if (gamepad2.b) {
-            hwMap.PollenShooterLeft.setPower(power);
-            hwMap.PollenShooterRight.setPower(power);
+            hwMap.PollenShooterLeft.setPower(finalPower);
+            hwMap.PollenShooterRight.setPower(finalPower);
 
         } else {
             hwMap.PollenShooterRight.setPower(0);
@@ -151,34 +157,5 @@ public class TeleOp_LM2 extends OpMode {
         //  telemetry.addData("Shooter Power", power);
         // telemetry.addData("Distance", distance);
         telemetry.update();
-
-//        double axial = -gamepad1.left_stick_y;
-//        double lateral = gamepad1.left_stick_x;
-//        double yaw = gamepad1.right_stick_x;
-//
-//        double frontLeftPower = axial + lateral + yaw;
-//        double frontRightPower = axial - lateral - yaw;
-//        double backLeftPower = axial - lateral + yaw;
-//        double backRightPower = axial + lateral - yaw;
-//
-//        double max = Math.max(
-//                Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
-//                Math.max(Math.abs(backLeftPower), Math.abs(backRightPower))
-//        );
-//
-//        if (max > 1.0) {
-//            frontLeftPower /= max;
-//            frontRightPower /= max;
-//            backLeftPower /= max;
-//            backRightPower /= max;
-//        }
-//
-//        hwMap.DriveLeftFront.setPower(frontLeftPower);
-//        hwMap.DriveRightFront.setPower(frontRightPower);
-//        hwMap.DriveLeftBack.setPower(backLeftPower);
-//        hwMap.DriveRightBack.setPower(backRightPower);
-//        }
-
-
     }
 }
