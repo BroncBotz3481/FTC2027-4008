@@ -50,7 +50,7 @@ public class AutoAimTest extends OpMode {
     // ---------------------------------------------------------
 
     // Turret proportional constant
-    private double kPTurret = 0.000253;
+    private double kPTurret = 0.0001;
 
     // How close the turret must be to its target before stopping
     private double tolerance = 100;
@@ -218,6 +218,14 @@ public class AutoAimTest extends OpMode {
             hwMap.turretservo2.setPower(0);
         }
 
+        follower.manual(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x
+        );
+
+        follower.update();
+
 
 
         telemetry.addData("Alliance", isRedAlliance ? "Red" : "Blue");
@@ -248,20 +256,11 @@ public class AutoAimTest extends OpMode {
     }
 
 
-    // ---------------------------------------------------------
-    // HELPER METHODS
-    // ---------------------------------------------------------
-
-    // Normalizes an angle into the range -180 to +180 degrees.
     private double normalizeDegrees(double degrees) {
-
         return ((degrees + 180) % 360 + 360) % 360 - 180;
     }
-
-
     // Keeps a value within a specified minimum and maximum.
     private double clip(double value, double min, double max) {
-
         return Math.max(min, Math.min(max, value));
     }
 }

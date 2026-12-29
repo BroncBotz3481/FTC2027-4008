@@ -3,10 +3,13 @@ package org.firstinspires.ftc.teamcode.pedro.Flywheel;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
+
 
 @TeleOp
 public class kSFlywheel extends OpMode {
     Flywheel flywheel = new Flywheel();
+    HwMap hwMap = new HwMap();
 
     public double kS = 0;
 
@@ -17,12 +20,12 @@ public class kSFlywheel extends OpMode {
     @Override
     public void init(){
         flywheel.init(hardwareMap);
-
-
+        hwMap.Map(hardwareMap);
     }
 
     @Override
     public void loop(){
+        hwMap.Map(hardwareMap);
         if(gamepad1.dpadRightWasPressed() && incrementsIdx <4){
             incrementsIdx++;
         }
@@ -35,7 +38,13 @@ public class kSFlywheel extends OpMode {
         if(gamepad1.dpadUpWasPressed()){ kS += currentStep;}
         if(gamepad1.dpadDownWasPressed()){ kS -= currentStep;}
 
-        flywheel.setMotorPower(kS);
+        double currentVoltage = hwMap.voltageSensor.getVoltage();
+
+        double finalCompensatedPower = kS* (hwMap.NOMINAL_VOLTAGE / currentVoltage);
+
+
+
+        flywheel.setMotorPower(finalCompensatedPower);
 
         telemetry.addData("Step","%.6f",currentStep);
         telemetry.addData("kS","%.6f",kS);

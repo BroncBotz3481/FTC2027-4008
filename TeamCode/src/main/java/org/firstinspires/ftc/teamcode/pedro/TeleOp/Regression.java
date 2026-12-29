@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro.TeleOp;
 
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -17,20 +18,23 @@ public class Regression extends LinearOpMode {
 
     // Hive position in Pedro coordinates (inches), center of the field
     // TODO: measure the exact spot
-    double hiveX = 56.14;
-    double hiveY = 59.47;
+    double hiveX = 57.5;
+    double hiveY = 58.5;
 
     // Start pose in Pedro coordinates (heading in radians)
-    double startX = 56.14;
-    double startY = 8.09;
-    double startHeading = Math.toRadians(180);
+    double startX = 58.5;
+    double startY = 8.5;
+    double startHeading = Math.toRadians(270);
 
-    double kS = 0.065, kV = 0.000190, kP = 0.0032;
+    private final PoseFactory p = PoseFactory.degrees();
+    private final Pose startPose = p.of(58.5, 8.5, 180);
+
+
+    double kS = 0.065, kV = 0.0001715, kP = 0.0055;
 
     double[] stepSizes = {10, 25, 50, 100};
     int stepIndex = 2;
     double targetVelocity = 0;
-
     boolean lastUp, lastDown, lastA;
 
     @Override
@@ -39,7 +43,7 @@ public class Regression extends LinearOpMode {
         hwMap.Map(hardwareMap);
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(startX, startY, startHeading));
+        follower.setPose(startPose);
 
         waitForStart();
 
@@ -140,7 +144,6 @@ public class Regression extends LinearOpMode {
             telemetry.addData("Step size", stepSizes[stepIndex]);
             telemetry.update();
         }
-
         hwMap.PollenShooterRight.setPower(0);
         hwMap.PollenShooterLeft.setPower(0);
     }

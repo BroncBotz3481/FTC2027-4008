@@ -12,12 +12,10 @@ public class kP_Turret extends OpMode {
 
     HwMap hwMap = new HwMap();
 
-
-
     public double TargetPosition = 2000;
     boolean isOn = true;
 
-    public double kP = 0.000253;
+    public double kP = 0.0001;
     public double kS = 0.06;
     //0.000058
 
@@ -29,7 +27,6 @@ double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
     public void init(){
         hwMap.Map(hardwareMap);
         hwMap.intakeMain2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-       // turret.init(hardwareMap);
     }
 
     @Override
@@ -42,11 +39,27 @@ double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
         }
 
         if(gamepad1.a){
-            TargetPosition = 1200;
+            TargetPosition = 4000;
         }
         else if(gamepad1.b){
 
-            TargetPosition = 2500;
+            TargetPosition = 8000;
+        }
+        else if(gamepad1.y){
+
+            TargetPosition = 12000;
+        }
+        else if(gamepad1.x){
+
+            TargetPosition = 16000;
+        }
+        else if(gamepad1.right_bumper){
+
+            TargetPosition = 0;
+        }
+        else if(gamepad1.left_bumper){
+
+            TargetPosition = 14000;
         }
 
         double currentStep = increments[incrementsIdx];
@@ -58,7 +71,7 @@ double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
 
 
              double error = TargetPosition - hwMap.intakeMain2.getCurrentPosition();
-             double feedforward = kS;
+             double feedforward = kS ;
              double feedback = error * kP;
 
              hwMap.turretservo1.setPower(feedback);

@@ -13,9 +13,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
 @TeleOp(group = "TeleOp")
-
-
 public class TeleOp_LM2 extends OpMode {
+
+
 
     HwMap hwMap = new HwMap();
 
@@ -23,21 +23,21 @@ public class TeleOp_LM2 extends OpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor NectarShooter = null;
-    private double kS = 0.05, kV = 0.000151, kP = 0.0025;
+    private double kS = 0.108, kV = 0.000181, kP = 0.005;
 
     double hiveX = 56.14;
     double hiveY = 59.47;
 
+    double distance = 0;
+
     double TargetVelocityRegression = 0;
 
-    double TargetVelocity = 1250;
-
-    double curX = 0;
-    double curY = 0;
     private final PoseFactory p = PoseFactory.degrees();
 
-    private final Pose startPose = p.of(59, 8, 90);
-    private final Pose resetPose = p.of(132.5, 8.2, 180);
+    private final Pose startPose = p.of(59, 8, 180);
+    private final Pose resetPose = p.of(8.9, 8.25, 0);
+
+    double TargetVelocity = 1200;
 
 
     @Override
@@ -46,18 +46,8 @@ public class TeleOp_LM2 extends OpMode {
 
         follower = Constants.create(hardwareMap);
         hwMap.Map(hardwareMap);
+        follower.setPose(startPose);
 
-
-//        hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
-//        hwMap.gateNectar.setPosition(hwMap.gateNectarOpenPos);
-//        hwMap.turretservo1.setPosition(hwMap.turretServo1InspectionPos);
-//        hwMap.turretservo2.setPosition(hwMap.turretServo2InspectionPos);
-//        hwMap.flowerIntake.setPosition(hwMap.flowerIntakeInspectionPos);
-////        hwMap.HoodNectar.setPosition(hwMap.NectarHoodDefaultPose);
-////        hwMap.HoodPollen.setPosition(hwMap.PollenHoodDefaultPose);
-//        NectarShooter = hardwareMap.get(DcMotorEx.class, "NectarShooter");
-//        hwMap.HoodPollen.setPosition(hwMap.PollenHoodIncrementPose);
-//        hwMap.HoodNectar.setPosition(hwMap.NectarHoodIncrementPose);
 
     }
 
@@ -71,12 +61,15 @@ public class TeleOp_LM2 extends OpMode {
     @Override
     public void loop() {
 
+
+
         follower.update();
         Pose robotPose = follower.pose();
 
         double x = robotPose.x();
         double y = robotPose.y();
 
+        double distance = Math.hypot(hiveX - x, hiveY - y);
         //gamepad1
 
 
@@ -102,10 +95,6 @@ public class TeleOp_LM2 extends OpMode {
         if (gamepad1.y) {
             follower.setPose(resetPose);
         }
-
-
-
-
         if (gamepad2.right_bumper) {
             hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
         }
@@ -125,6 +114,9 @@ public class TeleOp_LM2 extends OpMode {
 //        double distance = Math.hypot(hiveX - x, hiveY - y);
 //
 //        TargetVelocity = distance * 3.46439 + 1050.95012;
+
+        double currentVoltage = hwMap.voltageSensor.getVoltage();
+
 //
 
         double currentVelocity = hwMap.PollenShooterRight.getVelocity();
@@ -133,10 +125,14 @@ public class TeleOp_LM2 extends OpMode {
         double fb = error * kP;
         double power = ff + fb;
 
+        double finalPower = ff+fb;
+
+        double finalCompensatedPower = finalPower* (hwMap.NOMINAL_VOLTAGE / currentVoltage);
+
 
         if (gamepad2.b) {
-            hwMap.PollenShooterLeft.setPower(power);
-            hwMap.PollenShooterRight.setPower(power);
+            hwMap.PollenShooterLeft.setPower(finalPower);
+            hwMap.PollenShooterRight.setPower(finalPower);
 
         } else {
             hwMap.PollenShooterRight.setPower(0);
@@ -161,34 +157,5 @@ public class TeleOp_LM2 extends OpMode {
         //  telemetry.addData("Shooter Power", power);
         // telemetry.addData("Distance", distance);
         telemetry.update();
-
-//        double axial = -gamepad1.left_stick_y;
-//        double lateral = gamepad1.left_stick_x;
-//        double yaw = gamepad1.right_stick_x;
-//
-//        double frontLeftPower = axial + lateral + yaw;
-//        double frontRightPower = axial - lateral - yaw;
-//        double backLeftPower = axial - lateral + yaw;
-//        double backRightPower = axial + lateral - yaw;
-//
-//        double max = Math.max(
-//                Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
-//                Math.max(Math.abs(backLeftPower), Math.abs(backRightPower))
-//        );
-//
-//        if (max > 1.0) {
-//            frontLeftPower /= max;
-//            frontRightPower /= max;
-//            backLeftPower /= max;
-//            backRightPower /= max;
-//        }
-//
-//        hwMap.DriveLeftFront.setPower(frontLeftPower);
-//        hwMap.DriveRightFront.setPower(frontRightPower);
-//        hwMap.DriveLeftBack.setPower(backLeftPower);
-//        hwMap.DriveRightBack.setPower(backRightPower);
-//        }
-
-
     }
 }

@@ -93,13 +93,13 @@ public class ServoPositiontesting extends OpMode {
 //        }
 
         if (gamepad1.a){
-            hwMap.flowerIntake.setPosition(0.015);
+            hwMap.flowerIntake.setPosition(0.);
         }
         if(gamepad1.b){
-            hwMap.flowerIntake.setPosition(0.1);
+            hwMap.flowerIntake.setPosition(1);
         }
         if(gamepad1.x){
-            hwMap.flowerIntake.setPosition(0.19);
+            hwMap.flowerIntake.setPosition(0.5);
         }
         if(gamepad1.y){
             hwMap.flowerIntake.setPosition(0.21);

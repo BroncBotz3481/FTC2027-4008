@@ -15,9 +15,14 @@ public class VoltageCompensation extends LinearOpMode {
     private VoltageSensor voltageSensor;
 
     private final double NOMINAL_VOLTAGE = 13.0;
+    HwMap hwMap = new HwMap();
 
     @Override
     public void runOpMode() {
+
+        hwMap.Map(hardwareMap);
+
+
         intakeMain1 = hardwareMap.get(DcMotor.class, "intakeMainRight");
         intakeMain2 = hardwareMap.get(DcMotor.class,"intakeMainLeft");
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
@@ -29,6 +34,7 @@ public class VoltageCompensation extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+            hwMap.Map(hardwareMap);
             double currentVoltage = voltageSensor.getVoltage();
             double targetPower = 0.0;
 

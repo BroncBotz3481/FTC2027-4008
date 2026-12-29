@@ -35,7 +35,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-
 @TeleOp(name="TeleOp-test", group="OpMode")
 
 public class TeleOpTest extends LinearOpMode {

@@ -11,12 +11,9 @@ import com.pedropathing.ivy.Scheduler;
 
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
@@ -33,7 +30,7 @@ public class Paths_Test extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 //redalliance poses
     private final Pose start = poseFactory.of(58, 8, 180);
-    private final Pose point1 = poseFactory.of(11, 8, 180);
+    private final Pose corner = poseFactory.of(11, 8, 180);
     private final Pose point2 = poseFactory.of(23, 8, 180);
     private final Pose point3 = poseFactory.of(10, 8, 180);
     private final Pose point4Start = poseFactory.of(10, 8, 180);
@@ -43,11 +40,11 @@ public class Paths_Test extends OpMode {
 
 
     public Path path1() {
-        return Paths.line(start, point1).constant(point1);
+        return Paths.line(start, corner).constant(corner);
     }
 
     public Path path2() {
-        return Paths.line(point1, point2).constant(point2);
+        return Paths.line(corner, point2).constant(point2);
     }
 
     public Path path3() {
@@ -56,10 +53,10 @@ public class Paths_Test extends OpMode {
 
 
     private Path startToScore() {
-        return line(start, point1).linear(start, point1);
+        return line(start, corner).linear(start, corner);
     }
     private Path Back(){
-        return line(point1, point2).linear(point1, point2);
+        return line(corner, point2).linear(corner, point2);
     }
     private Path Intake2(){
         return line(point2, point3).linear(point2, point3);
