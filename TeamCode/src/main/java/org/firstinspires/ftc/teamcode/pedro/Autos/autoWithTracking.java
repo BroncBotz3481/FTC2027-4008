@@ -71,25 +71,31 @@ public class autoWithTracking extends OpMode {
 
     private final Pose start = poseFactory.of(34, 8, 270);
 
-    private final Pose toLineOfBalls = poseFactory.of(8, 10, 270);
+    private final Pose toLineOfBalls = poseFactory.of(7.7, 10, 270);
     private final Pose toLineOfBallsControlPoint = poseFactory.of(20, 29, 0);
 
     private final Pose BackItUp_LineofBalls = poseFactory.of(8, 18.5, 270);
     private final Pose IntakeBallsAgain = poseFactory.of(8, 10, 270);
     private final Pose poseAtWallIntakingEnd = poseFactory.of(6, 10.5, 270);
 
-    private final Pose GoToOtherSide = poseFactory.of(33, 129, 270);
+    private final Pose GoToOtherSide = poseFactory.of(27.58, 132.67, 90); //270
+
+    private final Pose controlOtherSide1 = poseFactory.of(27.6803, 33.5262, 0);
+    private final Pose controlOtherSide2 = poseFactory.of(13.6336, 100.1655, 0);
     private final Pose point1Control1 = poseFactory.of(47.3431, 32.9837, 0);
     private final Pose point1Control2 = poseFactory.of(6.8367, 100.4711, 0);
     private final Pose point1Control3 = poseFactory.of(28.19, 114.79, 0);
     private final Pose point1Control4 = poseFactory.of(61.163, 108.4107, 0);
     //    private final Pose GoToOtherSide = poseFactory.of(36.5, 11.5, 90);
 //    private final Pose AlignToTheWall = poseFactory.of(58.5, 132, 90);
-    private final Pose ToFlower = poseFactory.of(45.5, 110, 270);
+    private final Pose ToFlower = poseFactory.of(45.5, 110, 90);
 
-    private final Pose Spin = poseFactory.of(46, 110, 90);
+    private final Pose Spin = poseFactory.of(42, 110, 90);
 
-    private final Pose INTOTheFlower = poseFactory.of(46 , 129, 90);
+    private final Pose INTOTheFlower = poseFactory.of(44.5 , 129, 90);
+
+    private final Pose FlowerControl1 = poseFactory.of(32.9272, 91.2417, 0);
+    private final Pose FlowerControl2 = poseFactory.of(47.8828, 113.138, 0);
     private final Pose AlignToWallPostFlower = poseFactory.of(58.5, 132, 90);
 
 
@@ -99,21 +105,33 @@ public class autoWithTracking extends OpMode {
     private Path startToWallIntake() {
         return Paths.curve(start, toLineOfBallsControlPoint, toLineOfBalls)
                 .constant(toLineOfBalls)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
     private Path ComeBackToIntakeAgain() {
         return Paths.line(toLineOfBalls, BackItUp_LineofBalls)
-                .constant(BackItUp_LineofBalls);
+                .constant(BackItUp_LineofBalls)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
     }
 
     private Path IntakeWallPart2() {
         return Paths.line(BackItUp_LineofBalls, IntakeBallsAgain)
                 .constant(IntakeBallsAgain);
+
     }
 
+//    public Path GoingToShooterPt2() {
+//        return Paths.line(toLineOfBalls, GoToOtherSide).constant(GoToOtherSide)
+//                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
+//    }
+
+//    public Path GoingToShooterPt2() {
+//        return Paths.curve(toLineOfBalls, controlGoToOtherSide, GoToOtherSide).linear(start, GoToOtherSide);
+//    }
+
     public Path GoingToShooterPt2() {
-        return Paths.line(IntakeBallsAgain, GoToOtherSide).constant(GoToOtherSide);
+        return Paths.curve(toLineOfBalls, controlOtherSide1, controlOtherSide2, GoToOtherSide).linear(toLineOfBalls, GoToOtherSide)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
     }
 
     public Path AlignToFlower() {
@@ -126,9 +144,14 @@ public class autoWithTracking extends OpMode {
                 .linear(ToFlower,Spin);
     }
 
+//    public Path IntoTheFlower() {
+//        return Paths.line(Spin, INTOTheFlower)
+//                .constant(INTOTheFlower)
+//                .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+//    }
+
     public Path IntoTheFlower() {
-        return Paths.line(Spin, INTOTheFlower)
-                .constant(INTOTheFlower)
+        return Paths.curve(GoToOtherSide, FlowerControl1, FlowerControl2, INTOTheFlower).constant(INTOTheFlower)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
     }
 
@@ -248,15 +271,7 @@ public class autoWithTracking extends OpMode {
                         follow(follower, startToWallIntake())
                 ),
 
-                parallel(
-                        WallIntaking,
-                        follow(follower, ComeBackToIntakeAgain())
-                ),
-
-                parallel(
-                        Simple_Intaking_Routine(),
-                        follow(follower, IntakeWallPart2())
-                ),
+                waitMs(300),
 
 
                 parallel(
@@ -275,8 +290,8 @@ public class autoWithTracking extends OpMode {
 
 
                 waitMs(500),
-                follow(follower, AlignToFlower()),
-                follow(follower,Spin()),
+//                follow(follower, AlignToFlower()),
+//                follow(follower,Spin()),
 
 
 
@@ -288,7 +303,7 @@ public class autoWithTracking extends OpMode {
 
 
                 OpenGate,
-                        Rev(),
+                Rev(),
 
 
                 Shoot,
@@ -328,7 +343,6 @@ public class autoWithTracking extends OpMode {
     @Override
     public void loop() {
 
-        double currentVoltage = hwMap.voltageSensor.getVoltage();
 
         double currentVelocity = hwMap.PollenShooterRight.getVelocity();
         double error = TargetVelocity - currentVelocity;
@@ -338,7 +352,7 @@ public class autoWithTracking extends OpMode {
 
         power = fb + ff;
 
-         finalCompensatedPower = power* (hwMap.NOMINAL_VOLTAGE / currentVoltage);
+
 
 
 
@@ -365,8 +379,8 @@ public class autoWithTracking extends OpMode {
                 })
 
                 .setExecute(() -> {
-                    hwMap.PollenShooterLeft.setPower(finalCompensatedPower);
-                    hwMap.PollenShooterRight.setPower(finalCompensatedPower);
+                    hwMap.PollenShooterLeft.setPower(power);
+                    hwMap.PollenShooterRight.setPower(power);
                 })
 
                 .setDone(() -> shooterTimer.milliseconds() >= 2900)
@@ -391,8 +405,8 @@ public class autoWithTracking extends OpMode {
                 })
 
                 .setExecute(() -> {
-                    hwMap.PollenShooterLeft.setPower(finalCompensatedPower);
-                    hwMap.PollenShooterRight.setPower(finalCompensatedPower);
+                    hwMap.PollenShooterLeft.setPower(power);
+                    hwMap.PollenShooterRight.setPower(power);
                 })
 
                 .setDone(() -> shooterTimer.milliseconds() >= 1500)
@@ -447,6 +461,29 @@ public class autoWithTracking extends OpMode {
                     hwMap.intakeMain2.setPower(hwMap.intakePower);
                 })
 
+                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 2100)
+
+                .setEnd(endCondition -> {
+                    hwMap.intakeMain1.setPower(0);
+                    hwMap.intakeMain2.setPower(0);
+                });
+    }
+
+    Command FlowerIntake() {
+        return Command.build()
+
+                .setStart(() -> {
+                    IntakingPhaseTimer.reset();
+                    hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
+
+                    // hwMap.gateNectar.setPosition(hwMap.gateNectarClosePos);
+                })
+
+                .setExecute(() -> {
+                    hwMap.intakeMain1.setPower(-0.6);
+                    hwMap.intakeMain2.setPower(-0.6);
+                })
+
                 .setDone(() -> IntakingPhaseTimer.milliseconds() >= 2000)
 
                 .setEnd(endCondition -> {
@@ -479,6 +516,10 @@ public class autoWithTracking extends OpMode {
 
     Command WallIntaking = parallel(
             WallIntake()
+    );
+
+    Command FlowerIntaking = parallel(
+            FlowerIntake()
     );
 
 

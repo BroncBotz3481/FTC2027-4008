@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.pedro.Autos;
 
-//region Imports (Expandable)
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -12,7 +11,6 @@ import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
-import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -21,41 +19,32 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 
 import static org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.normalizeDegrees;
 
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-//import org.firstinspires.ftc.teamcode.OpModeStorage;
+import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.pedro.TuningStuff.Constants;
 
-//endregion
-
-//region Pedro and Class Start (Expandable)
 @Autonomous(name = "autoWithTrackingNewSetup", group = "Autonomous")
 public class autoWithTrackingNewSetup extends OpMode {
 
     public double TargetVelocity;
-
+    public double BeginningTargetVelocity = 1200;
     public double power;
 
     private Follower follower;
     HwMap hwMap = new HwMap();
 
+    private ElapsedTime shooterTimer = new ElapsedTime();
     private ElapsedTime IntakingPhaseTimer = new ElapsedTime();
 
     public boolean isRedAlliance = true;
 
-    //region Timings (Expandable)
-    private static final long shootingTime = 1600;
-    private static final long speedUpTime = 1500;
-    private static final long wallIntakeTime = 1500;
-    //endregion
 
-    //region Turret Tracking Variables (Expandable)
 
     public double hiveX = 0;
     public double hiveY = 0;
@@ -73,81 +62,114 @@ public class autoWithTrackingNewSetup extends OpMode {
 
     public final double ticksPerDegree = 16834 / 360.0;
 
-    //endregion
+    // private ElapsedTime gatetimer = new ElapsedTime();
 
     private double kS = 0.066, kV = 0.0001715, kP = 0.005;
+    public double finalCompensatedPower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    //endregion
 
-    //region Poses and Control Points (Expandable)
-
-    //  Start and Intaking ///////////////////////////////////////////
     private final Pose start = poseFactory.of(8, 14, 270);
 
     private final Pose toLineOfBalls = poseFactory.of(7.7, 10, 270);
+    private final Pose toLineOfBallsControlPoint = poseFactory.of(20, 29, 0);
 
+    private final Pose BackItUp_LineofBalls = poseFactory.of(8, 18.5, 270);
+    private final Pose IntakeBallsAgain = poseFactory.of(8, 10, 270);
+    private final Pose poseAtWallIntakingEnd = poseFactory.of(6, 10.5, 270);
 
-    // Going to Other Side ///////////////////////////////
     private final Pose GoToOtherSide = poseFactory.of(27.58, 132.67, 90); //270
 
     private final Pose controlOtherSide1 = poseFactory.of(27.6803, 33.5262, 0);
     private final Pose controlOtherSide2 = poseFactory.of(13.6336, 100.1655, 0);
+    private final Pose point1Control1 = poseFactory.of(47.3431, 32.9837, 0);
+    private final Pose point1Control2 = poseFactory.of(6.8367, 100.4711, 0);
+    private final Pose point1Control3 = poseFactory.of(28.19, 114.79, 0);
+    private final Pose point1Control4 = poseFactory.of(61.163, 108.4107, 0);
+    //    private final Pose GoToOtherSide = poseFactory.of(36.5, 11.5, 90);
+//    private final Pose AlignToTheWall = poseFactory.of(58.5, 132, 90);
+    private final Pose ToFlower = poseFactory.of(45.5, 110, 90);
 
+    private final Pose flowerRedoControl = poseFactory.of(46.67, 122.51, 0);
 
-    // Flower ///////////////////////////////////////////
-    private final Pose INTOTheFlower = poseFactory.of(46.67, 128, 90);
+    private final Pose Spin = poseFactory.of(42, 110, 90);
+
+    private final Pose INTOTheFlower = poseFactory.of(46.67 , 128, 90); //lower
+
+    private final Pose RedoINTOTheFlower = poseFactory.of(46.671 , 128, 90);
+
     private final Pose FlowerControl1 = poseFactory.of(32.9272, 91.2417, 0);
     private final Pose FlowerControl2 = poseFactory.of(47.8828, 113.138, 0);
-    private final Pose flowerBackup = poseFactory.of(46.67, 123, 90); // 5 in. back
+    private final Pose AlignToWallPostFlower = poseFactory.of(58.5, 132, 90);
 
 
-    // Park ///////////////////////////////////////////////////
-    private final Pose park = poseFactory.of(11.928, 122.5, 90);
+    private final Pose park= poseFactory.of(11.928, 122.5, 90);
     private final Pose parkcontrol = poseFactory.of(48.71, 98.76, 0);
 
-    //endregion
-
-    //region Paths (Expandable)
     private Path startToWallIntake() {
         return Paths.line(start, toLineOfBalls) //return Paths.curve(start, toLineOfBallsControlPoint, toLineOfBalls)
                 .constant(toLineOfBalls)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
+    private Path ComeBackToIntakeAgain() {
+        return Paths.line(toLineOfBalls, BackItUp_LineofBalls)
+                .constant(BackItUp_LineofBalls)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
+    }
+
+    private Path IntakeWallPart2() {
+        return Paths.line(BackItUp_LineofBalls, IntakeBallsAgain)
+                .constant(IntakeBallsAgain);
+
+    }
+
+//    public Path GoingToShooterPt2() {
+//        return Paths.line(toLineOfBalls, GoToOtherSide).constant(GoToOtherSide)
+//                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
+//    }
+
+//    public Path GoingToShooterPt2() {
+//        return Paths.curve(toLineOfBalls, controlGoToOtherSide, GoToOtherSide).linear(start, GoToOtherSide);
+//    }
+
     public Path GoingToShooterPt2() {
-        return Paths.curve(toLineOfBalls, controlOtherSide1, controlOtherSide2, GoToOtherSide)
-                .heading(
-                        Interpolator.piecewise()
-                                .until(0.7, Interpolator.linear(toLineOfBalls, toLineOfBalls)) // hold 270
-                                .until(1, Interpolator.linear(toLineOfBalls, GoToOtherSide))   // turn to 90
-                )
+        return Paths.curve(toLineOfBalls, controlOtherSide1, controlOtherSide2, GoToOtherSide).linear(toLineOfBalls, GoToOtherSide)
                 .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
     }
+
+    public Path AlignToFlower() {
+        return Paths.line(GoToOtherSide, ToFlower)
+                .constant(ToFlower);
+    }
+
+    public Path Spin() {
+        return Paths.line(ToFlower, Spin)
+                .linear(ToFlower,Spin);
+    }
+
+//    public Path IntoTheFlower() {
+//        return Paths.line(Spin, INTOTheFlower)
+//                .constant(INTOTheFlower)
+//                .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+//    }
 
     public Path IntoTheFlower() {
         return Paths.curve(GoToOtherSide, FlowerControl1, FlowerControl2, INTOTheFlower).constant(INTOTheFlower)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.67));
     }
 
-    public Path flowerBackOut() {
-        return Paths.line(INTOTheFlower, flowerBackup).constant(INTOTheFlower);
-    }
 
-    public Path flowerGoAgain() {
-        return Paths.line(flowerBackup, INTOTheFlower).constant(INTOTheFlower)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.67));
+    public Path flowerRedo () {
+        return Paths.curve(INTOTheFlower, flowerRedoControl, RedoINTOTheFlower).constant(RedoINTOTheFlower);
     }
 
     public Path park() {
-        return Paths.curve(INTOTheFlower, parkcontrol, park).constant(park)
-         .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
+        return Paths.curve(INTOTheFlower, parkcontrol, park).constant(park);
     }
-    //endregion
 
 
-    //region Routines (Expandable)
     public Command TurretTrackingRoutine() {
 
 
@@ -243,53 +265,77 @@ public class autoWithTrackingNewSetup extends OpMode {
                 );
     }
 
+
+
+
     private Command autoRoutine() {
         return sequential(
-
-                // Preload
+                OpenGate,
                 FlowerUp,
                 FastTargetVelocity,
-                waitMs(speedUpTime),
+                Rev(),
                 Shoot,
 
-
-                // Wall intake
                 parallel(
                         WallIntaking,
                         follow(follower, startToWallIntake())
                 ),
                 NormalTargetVelocity,
-                waitMs(150),
+                waitMs(300),
 
-                // Drive to other side and shoot
+
                 parallel(
                         WallIntaking,
                         follow(follower, GoingToShooterPt2())
                 ),
+                CloseGate,
                 FlowerDown,
+
+                parallel(
+                        Rev(),
+                        OpenGate
+                ),
                 Shoot,
 
-                CloseGate,
-                IntakeOn,
-                race(follow(follower, IntoTheFlower()), waitMs(2500)),
 
-                waitMs(300),
-
-                race(follow(follower, flowerBackOut()), waitMs(800)),
-                race(follow(follower, flowerGoAgain()), waitMs(1000)),
 
                 waitMs(500),
+//                follow(follower, AlignToFlower()),
+//                follow(follower,Spin()),
 
-                IntakeOff,
 
-                // Last shot
-                Shoot,
 
-                follow(follower, park())
+
+                parallel(
+                        WallIntaking,
+                        follow(follower,IntoTheFlower())
+                ),
+
+                parallel(
+                        WallIntaking,
+                        follow(follower,flowerRedo())
+                ),
+
+
+                //  OpenGate,
+                parallel(
+                        WallIntaking,
+                        Rev()
+                ),
+
+                OpenGate,
+                parallel(
+
+                        WallIntaking,
+                        Shoot
+                ),
+
+                follow(follower,park())
+
+
         );
     }
 
-    //endregion
 
     @Override
     public void init() {
@@ -303,8 +349,8 @@ public class autoWithTrackingNewSetup extends OpMode {
         hwMap.intakeMain2.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         hwMap.intakeMain2.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-//        OpModeStorage.turretZeroTicks = 0;
-//        OpModeStorage.turretZeroedInAuto = true;
+        OpModeStorage.turretZeroTicks = 0;
+        OpModeStorage.turretZeroedInAuto = true;
     }
 
 
@@ -328,9 +374,9 @@ public class autoWithTrackingNewSetup extends OpMode {
 
         power = fb + ff;
 
-        // Flywheel runs the whole auto
-        hwMap.PollenShooterLeft.setPower(power);
-        hwMap.PollenShooterRight.setPower(power);
+
+
+
 
 
         follower.update();
@@ -348,7 +394,59 @@ public class autoWithTrackingNewSetup extends OpMode {
     }
 
 
-    //region Commands (Expandable)
+    public Command Pollen_Shooting_Routine() {
+        return Command.build()
+
+                .setStart(() -> {
+                    shooterTimer.reset();
+                })
+
+                .setExecute(() -> {
+                    hwMap.PollenShooterLeft.setPower(power);
+                    hwMap.PollenShooterRight.setPower(power);
+                })
+
+                .setDone(() -> shooterTimer.milliseconds() >= 2900)
+
+                .setEnd(endCondition -> {
+                    hwMap.PollenShooterLeft.setPower(0);
+                    hwMap.PollenShooterRight.setPower(0);
+                })
+
+                .requiring(
+                        hwMap.PollenShooterLeft,
+                        hwMap.PollenShooterRight,
+                        hwMap.gatePollen
+                );
+    }
+
+    public Command Rev() {
+        return Command.build()
+
+                .setStart(() -> {
+                    shooterTimer.reset();
+                })
+
+                .setExecute(() -> {
+                    hwMap.PollenShooterLeft.setPower(power);
+                    hwMap.PollenShooterRight.setPower(power);
+                })
+
+                .setDone(() -> shooterTimer.milliseconds() >= 1500)
+
+                .setEnd(endCondition -> {
+                    hwMap.PollenShooterLeft.setPower(0);
+                    hwMap.PollenShooterRight.setPower(0);
+                })
+
+                .requiring(
+                        hwMap.PollenShooterLeft,
+                        hwMap.PollenShooterRight,
+                        hwMap.gatePollen
+                );
+    }
+
+
     Command Simple_Intaking_Routine() {
 
         return Command.build()
@@ -362,13 +460,14 @@ public class autoWithTrackingNewSetup extends OpMode {
                     hwMap.intakeMain2.setPower(hwMap.intakePower);
                 })
 
-                .setDone(() -> IntakingPhaseTimer.milliseconds() >= shootingTime)
+                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 1500)
 
                 .setEnd(endCondition -> {
                     hwMap.intakeMain1.setPower(0);
                     hwMap.intakeMain2.setPower(0);
                 });
     }
+
 
     Command WallIntake() {
         return Command.build()
@@ -385,7 +484,7 @@ public class autoWithTrackingNewSetup extends OpMode {
                     hwMap.intakeMain2.setPower(hwMap.intakePower);
                 })
 
-                .setDone(() -> IntakingPhaseTimer.milliseconds() >= wallIntakeTime)
+                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 2100)
 
                 .setEnd(endCondition -> {
                     hwMap.intakeMain1.setPower(0);
@@ -393,9 +492,30 @@ public class autoWithTrackingNewSetup extends OpMode {
                 });
     }
 
-    //endregion
+    Command FlowerIntake() {
+        return Command.build()
 
-    //region Instants (Expandable)
+                .setStart(() -> {
+                    IntakingPhaseTimer.reset();
+                    hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
+
+                    // hwMap.gateNectar.setPosition(hwMap.gateNectarClosePos);
+                })
+
+                .setExecute(() -> {
+                    hwMap.intakeMain1.setPower(-0.6);
+                    hwMap.intakeMain2.setPower(-0.6);
+                })
+
+                .setDone(() -> IntakingPhaseTimer.milliseconds() >= 2000)
+
+                .setEnd(endCondition -> {
+                    hwMap.intakeMain1.setPower(0);
+                    hwMap.intakeMain2.setPower(0);
+                });
+    }
+
+
     Command OpenGate = instant(
             () -> hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos)
     );
@@ -412,16 +532,6 @@ public class autoWithTrackingNewSetup extends OpMode {
             () -> hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos)
     );
 
-    Command IntakeOn = instant(() -> {
-        hwMap.intakeMain1.setPower(hwMap.intakePower);
-        hwMap.intakeMain2.setPower(hwMap.intakePower);
-    });
-
-    Command IntakeOff = instant(() -> {
-        hwMap.intakeMain1.setPower(0);
-        hwMap.intakeMain2.setPower(0);
-    });
-
     Command FastTargetVelocity = instant(
             () -> TargetVelocity = 1200
     );
@@ -430,11 +540,13 @@ public class autoWithTrackingNewSetup extends OpMode {
             () -> TargetVelocity = 1170
     );
 
-    //endregion
 
-    //region Parallel Commands (Expandable)
+
+
+
     Command Shoot = parallel(
             OpenGate,
+            Pollen_Shooting_Routine(),
             Simple_Intaking_Routine()
     );
 
@@ -442,13 +554,15 @@ public class autoWithTrackingNewSetup extends OpMode {
             WallIntake()
     );
 
-    //endregion
+    Command FlowerIntaking = parallel(
+            FlowerIntake()
+    );
+
+
 
 
     @Override
     public void stop() {
-        hwMap.PollenShooterLeft.setPower(0);
-        hwMap.PollenShooterRight.setPower(0);
-//        OpModeStorage.autonomousEndPose = follower.pose(); // Saves your position in that file
+        OpModeStorage.autonomousEndPose = follower.pose(); // Saves your position in that file
     }
 }
