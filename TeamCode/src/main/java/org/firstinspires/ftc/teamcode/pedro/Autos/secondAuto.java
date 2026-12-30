@@ -82,8 +82,10 @@ public class secondAuto extends OpMode {
 
                 // Wait 10 seconds at starting position
                 waitMs(5000),
-                OpenGate,
-                FlowerUp,
+
+                parallel(OpenGate,
+                        FlowerUp),
+
                 Pollen_Shooting_Routine(),
                 Shoot,
                 // Shoot while standing stillw
