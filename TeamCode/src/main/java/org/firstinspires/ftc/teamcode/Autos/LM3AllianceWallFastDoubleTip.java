@@ -41,7 +41,7 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     public boolean isRedAlliance = true;
     //region Timings (Expandable)
     private static final long shootingTime = 1600;
-    private static final long speedUpTime = 4000;
+    private static final long speedUpTime = 2200;
     private static final long wallIntakeTime = 1500;
     //endregion
     //region Turret Tracking Variables (Expandable)
@@ -73,38 +73,98 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     private final Pose FlowerControl1 = poseFactory.of(32.9272, 91.2417, 0);
     private final Pose FlowerControl2 = poseFactory.of(47.8828, 113.138, 0);
     private final Pose flowerBackup = poseFactory.of(46.67, 123, 90); // 5 in. back
+
+    // FLOWER TWO ////////////////////
+
+    private final Pose headToFlower2 = poseFactory.of(17.4774, 46.5232, 180);
+    private final Pose headtoFlowerControl1 = poseFactory.of(13.1541, 126.7487, 0);
+    private final Pose headtoFlowerControl2 = poseFactory.of(42.6567, 42.6567, 0);
+
+    // FLOWER BACKUP AND REENTER /////////////////////
+
+    private final Pose flower2Backup = poseFactory.of(12.4774, 46.5232, 180); // 5 in. back
+
+    //SHOOT AGAIN ////////////////////////
+    private final Pose shootOnceMore = poseFactory.of(60.0388, 10.7112, 180);
+
+
     // Park ///////////////////////////////////////////////////
-    private final Pose park = poseFactory.of(11.928, 122.5, 90);
-    private final Pose parkcontrol = poseFactory.of(48.71, 98.76, 0);
+    private final Pose park = poseFactory.of(11.928, 122.5, 180);
+    private final Pose parkControl = poseFactory.of(13.8118, 26.4021, 0);
     //endregion
     //region Paths (Expandable)
-    private Path startToWallIntake() {
+    private Path intakeWallBallsPath () {
         return Paths.line(start, toLineOfBalls) //return Paths.curve(start, toLineOfBallsControlPoint, toLineOfBalls)
                 .constant(toLineOfBalls)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
-    public Path GoingToShooterPt2() {
+//    public Path headOverPath () {
+//        return Paths.curve(toLineOfBalls, controlOtherSide1, controlOtherSide2, GoToOtherSide)
+//                .heading(
+//                        Interpolator.piecewise()
+//                                .until(0.7, Interpolator.linear(toLineOfBalls, toLineOfBalls)) // hold 270
+//                                .until(1, Interpolator.linear(toLineOfBalls, GoToOtherSide))   // turn to 90
+//                )
+//                .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
+//    }
+
+
+    public Path headOverPath () {
         return Paths.curve(toLineOfBalls, controlOtherSide1, controlOtherSide2, GoToOtherSide)
-                .heading(
-                        Interpolator.piecewise()
-                                .until(0.7, Interpolator.linear(toLineOfBalls, toLineOfBalls)) // hold 270
-                                .until(1, Interpolator.linear(toLineOfBalls, GoToOtherSide))   // turn to 90
-                )
+                .heading(holdThenTurn(270, 90, 0.55)) // hold 270 until 40%, then ease to 90
                 .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
     }
-    public Path IntoTheFlower() {
+
+    private Interpolator holdThenTurn(double startDeg, double endDeg, double turnAt) {
+        return (curve, t) -> {
+            double s = Range.clip((t - turnAt) / (1 - turnAt), 0, 1);
+            s = s * s * (3 - 2 * s);
+            return Math.toRadians(startDeg + (endDeg - startDeg) * s);
+        };
+    }
+    public Path firstIntoTheFlowerPath() {
         return Paths.curve(GoToOtherSide, FlowerControl1, FlowerControl2, INTOTheFlower).constant(INTOTheFlower)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.67));
     }
-    public Path flowerBackOut() {
+    public Path firstFlowerBackOutPath() {
         return Paths.line(INTOTheFlower, flowerBackup).constant(INTOTheFlower);
     }
-    public Path flowerGoAgain() {
+    public Path firstFlowerGoAgainPath() {
         return Paths.line(flowerBackup, INTOTheFlower).constant(INTOTheFlower)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.67));
     }
+
+//    public Path headToSecondFlower() {
+//        return Paths.curve(INTOTheFlower, headtoFlowerControl1, headtoFlowerControl2, headToFlower2)
+//                .heading(
+//                        Interpolator.piecewise()
+//                                .until(0.7, Interpolator.linear(INTOTheFlower, INTOTheFlower)) // hold 270
+//                                .until(1, Interpolator.linear(INTOTheFlower, headToFlower2))   // turn to 90
+//                )
+//                .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
+//    }
+
+    public Path headToSecondFlower() {
+        return Paths.curve(INTOTheFlower, headtoFlowerControl1, headtoFlowerControl2, headToFlower2)
+                .heading(holdThenTurn(90, 180, 0.55)) // hold 90 until 40%, then ease to 180
+                .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
+    }
+
+    public Path secondFlowerBackOutPath() {
+        return Paths.line(headToFlower2, flower2Backup).constant(headToFlower2);
+    }
+    public Path secondFlowerGoAgainPath() {
+        return Paths.line(flower2Backup, headToFlower2).constant(headToFlower2)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.67));
+    }
+
+    public Path shootOnceAgainPath() {
+        return Paths.line(headToFlower2, shootOnceMore).constant(shootOnceMore);
+    }
+
+
     public Path park() {
-        return Paths.curve(INTOTheFlower, parkcontrol, park).constant(park)
+        return Paths.curve(shootOnceMore, parkControl, park).constant(park)
                 .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
     }
     //endregion
@@ -178,36 +238,52 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     }
     private Command autoRoutine() {
         return sequential(
+
                 // Preload
                 FlowerUp,
                 FastTargetVelocity,
                 waitMs(speedUpTime),
                 Shoot,
+
                 // Wall intake
                 parallel(
                         WallIntaking,
-                        follow(follower, startToWallIntake())
+                        follow(follower, intakeWallBallsPath())
                 ),
                 NormalTargetVelocity,
                 waitMs(150),
                 // Drive to other side and shoot
                 parallel(
                         WallIntaking,
-                        follow(follower, GoingToShooterPt2())
+                        follow(follower, headOverPath())
                 ),
                 FlowerDown,
                 Shoot,
                 CloseGate,
                 IntakeOn,
-                race(follow(follower, IntoTheFlower()), waitMs(2500)),
+                race(follow(follower, firstIntoTheFlowerPath()), waitMs(2500)),
                 waitMs(300),
-                race(follow(follower, flowerBackOut()), waitMs(800)),
-                race(follow(follower, flowerGoAgain()), waitMs(1000)),
+                race(follow(follower, firstFlowerBackOutPath()), waitMs(800)),
+                race(follow(follower, firstFlowerGoAgainPath()), waitMs(1000)),
                 waitMs(500),
                 IntakeOff,
-                // Last shot
+                Shoot,
+
+// Second flower
+                CloseGate,
+                IntakeOn,
+                race(follow(follower, headToSecondFlower()), waitMs(4000)),
+                waitMs(300),
+                race(follow(follower, secondFlowerBackOutPath()), waitMs(800)),
+                race(follow(follower, secondFlowerGoAgainPath()), waitMs(1000)),
+                waitMs(500),
+                IntakeOff,
+
+// Final shot
+                follow(follower, shootOnceAgainPath()),
                 Shoot,
                 follow(follower, park())
+
         );
     }
     //endregion
