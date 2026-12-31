@@ -1,0 +1,157 @@
+package org.firstinspires.ftc.teamcode.AllCode2027.TeleOp;
+
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+
+public class HwMap {
+
+    public DcMotorEx PollenShooterLeft, PollenShooterRight = null;
+    public  DcMotorEx intakeMain1, intakeMain2 = null;
+    public Servo flowerIntake,gatePollen,gateNectar,HoodNectar , HoodPollen = null;
+    public CRServo turretservo1,turretservo2 = null;
+
+
+    public DcMotor DriveLeftFront = null;
+    public DcMotor DriveRightFront = null;
+    public DcMotor DriveLeftBack = null;
+    public DcMotor DriveRightBack = null;
+
+    public double gatePollenClosePos = 0.11;
+    public double gatePollenOpenPos = 0.3;
+
+
+    public double flowerIntakeInspectionPos = 0.46;
+    public double flowerIntakeIntakingPos = 0.03;
+    public double flowerIntakeBasePos = 0.37;
+
+
+
+    private double kS = 0.066, kV = 0.0001715, kP = 0.005;
+
+
+    //Hood
+    public double NectarHoodDefaultPose = 0.5;
+    public double NectarHoodIncrementPose = 0.460;
+
+    double TargetVelocity = 1200;
+
+
+    public double PollenHoodDefaultPose = 0.45;
+    public double PollenHoodOtherDefault = 0.475;
+    public double PollenHoodIncrementPose = 0.260;
+
+
+    public double intakePower = -0.8;
+    public double intakePowerZero = 0;
+
+    public double intakeSpitPower = 0.8;
+
+
+    public double PollenShooterTargetVelocity = 1200;
+
+    public double NectarShooterTargetVelocity = 1250;
+
+    public double PollenHighvel = 1300;
+
+    public double NectarHighvel = 1300;
+//DONTCHANGE THIS^
+    public double PollenShooterbaseVelocity = 0;
+
+    public double NectarShooterbaseVelocity = 0;
+/// ////////////////////////////////TODO:ONLY CHANGE THIS
+    public double NectarShooterVelocityClose = 900;
+
+    public double NectarShooterVelocityFar = 1100;
+
+    public double PollenShooterVelocityClose = 900;
+
+    public double PollenShooterVelocityFar = 1100;
+
+    public  VoltageSensor voltageSensor;
+
+    public double NOMINAL_VOLTAGE = 13.0;
+
+
+
+
+    com.qualcomm.robotcore.hardware.HardwareMap hwMap = null;
+
+
+    public void Map(com.qualcomm.robotcore.hardware.HardwareMap hardwareMap) {
+
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
+
+        hwMap = hardwareMap;
+        intakeMain1 = hwMap.get(DcMotorEx.class, "intakeMainLeft");//
+        intakeMain2 = hwMap.get(DcMotorEx.class,"intakeMainRight");//
+        PollenShooterLeft = hwMap.get(DcMotorEx.class, "PL");
+        PollenShooterRight = hwMap.get(DcMotorEx.class, "PR");
+
+        gatePollen = hwMap.get(Servo.class, "gatePollen");
+//       // gateNectar = hwMap.get(Servo.class,"gateNectar");
+        flowerIntake = hwMap.get(Servo.class,"flowerIntake");
+//       // HoodNectar = hwMap.get(Servo.class,"HoodNectar");
+        HoodPollen = hwMap.get(Servo.class,"HoodPollen");
+        turretservo1 = hwMap.get(CRServo.class,"turretServoLeft");
+        turretservo2 = hwMap.get(CRServo.class,"turretServoRight");
+
+
+        DriveLeftBack = hwMap.get(DcMotor.class,"bld");
+        DriveLeftFront = hwMap.get(DcMotor.class,"fld");
+        DriveRightBack = hwMap.get(DcMotor.class,"brd");
+        DriveRightFront = hwMap.get(DcMotor.class,"frd");
+
+        //   Lights = hwMap.get(RevBlinkinLedDriver.class,"Lights");
+        intakeMain1.setDirection(DcMotorSimple.Direction.FORWARD);
+        intakeMain1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        intakeMain1.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        intakeMain1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        intakeMain2.setDirection(DcMotorEx.Direction.REVERSE);
+        intakeMain2.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        intakeMain2.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        intakeMain2.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
+        PollenShooterLeft.setDirection(DcMotor.Direction.REVERSE);
+        PollenShooterLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        PollenShooterLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        PollenShooterLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//       PollenShooterLeft.setVelocityPIDFCoefficients(150,0,0,15.18);
+
+
+        PollenShooterRight.setDirection(DcMotor.Direction.FORWARD);
+        PollenShooterRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        PollenShooterRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        PollenShooterRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        DriveLeftBack.setDirection(DcMotor.Direction.FORWARD);
+        DriveLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        DriveLeftBack.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        DriveLeftBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        DriveRightBack.setDirection(DcMotor.Direction.REVERSE);
+        DriveRightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        DriveRightBack.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        DriveRightBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        DriveRightFront.setDirection(DcMotor.Direction.REVERSE);
+        DriveRightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        DriveRightFront.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        DriveRightFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        DriveLeftFront.setDirection(DcMotor.Direction.FORWARD);
+        DriveLeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        DriveLeftFront.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        DriveLeftFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        turretservo1.setDirection(CRServo.Direction.REVERSE);
+        turretservo2.setDirection(CRServo.Direction.REVERSE);
+
+    }
+}
+
+
