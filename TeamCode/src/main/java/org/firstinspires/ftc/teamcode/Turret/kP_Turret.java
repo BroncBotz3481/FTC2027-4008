@@ -12,7 +12,7 @@ public class kP_Turret extends OpMode {
 
     HwMap hwMap = new HwMap();
 
-    public double TargetPosition = 2000;
+    public double TargetPosition = 0;
     boolean isOn = true;
 
     public double kP = 0.0001;
@@ -66,9 +66,6 @@ double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
 
         if(gamepad1.dpadUpWasPressed()){ kP += currentStep;}
         if(gamepad1.dpadDownWasPressed()){ kP -= currentStep;}
-
-
-
 
              double error = TargetPosition - hwMap.intakeMain2.getCurrentPosition();
              double feedforward = kS ;

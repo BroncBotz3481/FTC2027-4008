@@ -1,18 +1,22 @@
-package org.firstinspires.ftc.teamcode.TeleOp;
+package org.firstinspires.ftc.teamcode.TeleOp.Method2;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TeleOp.RegressionTesting.InterpolatingDoubleTreeMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-@TeleOp(name = "IDTM TeleOpLM3Testing")
-public class IDTM_TeleOpLM3Testing
+
+@TeleOp(name = "IDTM TeleOpLM3 Method1")
+public class IDTM_TeleOpLM3_Method2
         extends OpMode {
 
     // =====================================================
@@ -37,8 +41,14 @@ public class IDTM_TeleOpLM3Testing
     // TURRET CONSTANTS
     // =====================================================
 
-    private double kPTurret = 0.000253;
-    private double tolerance = 10;
+    // Gains are in TurretController. Gearing, limits and trims are in TurretConfig.
+    private final TurretController turret = new TurretController();
+    private long lastLoopNanos = System.nanoTime();
+
+    // Reading motor current is slow, so it is only refreshed 4 times per second
+    private double leftCurrent = 0;
+    private double rightCurrent = 0;
+    private long lastCurrentNanos = 0;
 
     private int turretZeroOffset = 0;
 
@@ -71,6 +81,27 @@ public class IDTM_TeleOpLM3Testing
 
 
     // =====================================================
+    // SHOOT ON THE MOVE
+    // =====================================================
+
+    // false = aim straight at the hive, as if the robot were standing still
+    private boolean shootOnTheMove = true;
+
+    // Distance (in) -> seconds from the ball leaving the shooter to reaching the hive
+    private final InterpolatingDoubleTreeMap shotTimeMap =
+            new InterpolatingDoubleTreeMap();
+
+    // The lead fades in between these robot speeds (in/s), so sensor noise at rest does nothing
+    private static final double LEAD_START_SPEED = 1;
+    private static final double LEAD_FULL_SPEED = 4;
+    private static final double LEAD_ACCEL_FILTER_SEC = 0.05;
+
+    private double lastShotVx = 0, lastShotVy = 0;
+    private double shotAx = 0, shotAy = 0;
+    private long lastLeadNanos = 0;
+
+
+    // =====================================================
     // INITIALIZATION
     // =====================================================
 
@@ -80,9 +111,10 @@ public class IDTM_TeleOpLM3Testing
         // Initialize PedroPathing and hardware
         follower = Constants.create(hardwareMap);
         hwMap.Map(hardwareMap);
+        TurretConfig.configureServos(hwMap.turretservo1, hwMap.turretservo2);
 
         // Starting pose (degrees)
-        follower.setPose(p.of(58.5, 8.5, 270));
+        follower.setPose(p.of(11.928, 121.277, 90));
 
         follower.update();
 
@@ -115,8 +147,15 @@ public class IDTM_TeleOpLM3Testing
         shooterMap.put(68, 1240);
         shooterMap.put(70, 1250);
 
+        // TODO: ESTIMATES. Replace with times measured from slow-motion video.
+        shotTimeMap.put(34, 0.40);
+        shotTimeMap.put(50, 0.50);
+        shotTimeMap.put(70, 0.62);
 
-
+        // Read all encoders of a hub at once. loop() clears the cache every time.
+        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
     }
 
 
@@ -127,6 +166,21 @@ public class IDTM_TeleOpLM3Testing
     @Override
     public void loop() {
 
+        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
+            hub.clearBulkCache();
+        }
+
+        // =================================================
+        // ROBOT-CENTRIC DRIVE CONTROL
+        // =================================================
+
+        follower.manual(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x
+        );
+
+        // Only once per loop: every update reads the odometry again
         follower.update();
 
         // Current robot position
@@ -184,9 +238,45 @@ public class IDTM_TeleOpLM3Testing
         // SHOOTER CONTROL
         // =================================================
 
+        // The ball keeps the robot's speed while it flies, so aim at a point that is shifted
+        // backwards by (robot speed x flight time). Standing still, this is just the hive.
+        Velocity robotVelocity = follower.velocity();
+
+        double speed = Math.hypot(robotVelocity.vx, robotVelocity.vy);
+        double lead = !shootOnTheMove ? 0 : Math.max(0, Math.min(1,
+                (speed - LEAD_START_SPEED) / (LEAD_FULL_SPEED - LEAD_START_SPEED)));
+        double shotVx = robotVelocity.vx * lead;
+        double shotVy = robotVelocity.vy * lead;
+
+        double aimX = hiveX;
+        double aimY = hiveY;
+        double shotTime = 0;
+
+        // Flight time depends on the distance to the shifted point, so repeat until it settles
+        for (int i = 0; i < 5; i++) {
+            shotTime = shotTimeMap.get(Math.hypot(aimX - currentX, aimY - currentY));
+            aimX = hiveX - shotVx * shotTime;
+            aimY = hiveY - shotVy * shotTime;
+        }
+
+        // The aim point itself moves while the robot speeds up or slows down
+        long leadNanos = System.nanoTime();
+        double leadDt = (leadNanos - lastLeadNanos) / 1e9;
+        if (lastLeadNanos == 0 || leadDt > 0.15) {
+            shotAx = 0;
+            shotAy = 0;
+        } else if (leadDt > 0) {
+            double blend = leadDt / (LEAD_ACCEL_FILTER_SEC + leadDt);
+            shotAx += blend * ((shotVx - lastShotVx) / leadDt - shotAx);
+            shotAy += blend * ((shotVy - lastShotVy) / leadDt - shotAy);
+        }
+        lastLeadNanos = leadNanos;
+        lastShotVx = shotVx;
+        lastShotVy = shotVy;
+
         double distance = Math.hypot(
-                hiveX - currentX,
-                hiveY - currentY
+                aimX - currentX,
+                aimY - currentY
         );
 
         double targetVelocity = shooterMap.get(distance);
@@ -200,12 +290,15 @@ public class IDTM_TeleOpLM3Testing
 
         double power = ff + fb;
 
-// Motor connection diagnostics
-        double leftCurrent = hwMap.PollenShooterLeft.getCurrent(CurrentUnit.AMPS);
-        double rightCurrent = hwMap.PollenShooterRight.getCurrent(CurrentUnit.AMPS);
+        if (System.nanoTime() - lastCurrentNanos > 250_000_000L) {
+            leftCurrent = hwMap.PollenShooterLeft.getCurrent(CurrentUnit.AMPS);
+            rightCurrent = hwMap.PollenShooterRight.getCurrent(CurrentUnit.AMPS);
+            lastCurrentNanos = System.nanoTime();
+        }
 
         boolean leftDisconnected = targetVelocity > 0 && leftCurrent < 0.1;
         boolean rightDisconnected = targetVelocity > 0 && rightCurrent < 0.1;
+
         // double currentVoltage = hwMap.VoltageSensor.getVoltage();
 
         // double CompensatedP  = power*(hwMap.NominalVoltage/currentVoltage);
@@ -294,24 +387,13 @@ public class IDTM_TeleOpLM3Testing
         }
 
         // =================================================
-        // TURRET MANUAL STOP
-        // =================================================
-
-        if (gamepad1.dpad_down) {
-
-            hwMap.turretservo1.setPower(0);
-            hwMap.turretservo2.setPower(0);
-        }
-
-
-        // =================================================
         // TURRET AIMING
         // =================================================
 
-        double dx = hiveX - currentX;
-        double dy = hiveY - currentY;
+        double dx = aimX - currentX;
+        double dy = aimY - currentY;
 
-        // Calculate absolute angle toward hive (degrees)
+        // Calculate absolute angle toward the aim point (degrees)
         calculatedAngle = Math.toDegrees(
                 Math.atan2(dy, dx)
         );
@@ -329,28 +411,28 @@ public class IDTM_TeleOpLM3Testing
         // TURRET MOTOR CONTROL
         // =================================================
 
-        double ticksPerDegree = 16834 / 360.0;
+        // How fast turnAngle is changing because the robot is driving and turning
+        double turnRate = TurretController.turnRateDegPerSec(
+                dx, dy,
+                robotVelocity.vx + shotAx * shotTime,
+                robotVelocity.vy + shotAy * shotTime,
+                robotVelocity.omega
+        );
 
-        double curPos = hwMap.intakeMain2.getCurrentPosition();
+        double turretPower = 0;
 
-        double targetTicks = ticksPerDegree * turnAngle;
-
-        double errorTurret = targetTicks - curPos;
-
-        double turretPower = errorTurret * kPTurret;
-
-        turretPower = clip(turretPower, -1, 1);
-
-        if (Math.abs(errorTurret) > tolerance) {
-
-            hwMap.turretservo1.setPower(turretPower);
-            hwMap.turretservo2.setPower(turretPower);
-
+        // Hold gamepad 1 D-pad down to stop the turret
+        if (gamepad1.dpad_down) {
+            turret.reset();
         } else {
-
-            hwMap.turretservo1.setPower(0);
-            hwMap.turretservo2.setPower(0);
+            turretPower = turret.update(
+                    turnAngle, turnRate, hwMap.intakeMain2.getCurrentPosition()
+            );
         }
+
+        TurretConfig.setServos(
+                hwMap.turretservo1, hwMap.turretservo2, turretPower, turretPower
+        );
 
 
         // =================================================
@@ -368,11 +450,18 @@ public class IDTM_TeleOpLM3Testing
 
         telemetry.addData("Calculated Hive Angle", calculatedAngle);
         telemetry.addData("Turret Turn Angle", turnAngle);
+        telemetry.addData("Turret Error (deg)", "%.2f", turret.getErrorDeg());
+        telemetry.addData("Turret Status", gamepad1.dpad_down ? "STOPPED"
+                : !turret.isReachable() ? "END OF TRAVEL"
+                : turret.atTarget() ? "ON TARGET" : "AIMING");
+        long loopNanos = System.nanoTime();
+        telemetry.addData("Loop Time (ms)", "%.0f", (loopNanos - lastLoopNanos) / 1e6);
+        lastLoopNanos = loopNanos;
         telemetry.addData("actualVRight",hwMap.PollenShooterRight.getVelocity());
         telemetry.addData("actualVLeft(Tape)",hwMap.PollenShooterLeft.getVelocity());
         telemetry.addData("targetV",targetVelocity);
-        telemetry.addData("Distance to hive", distance);
-
+        telemetry.addData("Aim distance", distance);
+        telemetry.addData("Shot lead (in)", "%.1f", Math.hypot(aimX - hiveX, aimY - hiveY));
         telemetry.addData("Left Current (A)", leftCurrent);
         telemetry.addData("Right Current (A)", rightCurrent);
 
@@ -382,20 +471,6 @@ public class IDTM_TeleOpLM3Testing
         telemetry.addData("Right Motor Status",
                 rightDisconnected ? "CHECK CONNECTION" : "CONNECTED");
         telemetry.update();
-
-
-
-        // =================================================
-// ROBOT-CENTRIC DRIVE CONTROL
-// =================================================
-
-        follower.manual(
-                -gamepad1.left_stick_y,
-                -gamepad1.left_stick_x,
-                -gamepad1.right_stick_x
-        );
-
-        follower.update();
     }
 
 
@@ -407,13 +482,6 @@ public class IDTM_TeleOpLM3Testing
     private double normalizeDegrees(double degrees) {
 
         return ((degrees + 270) % 360 + 360) % 360 - 180;
-    }
-
-
-    // Keep a value within a specified minimum and maximum
-    private double clip(double value, double min, double max) {
-
-        return Math.max(min, Math.min(max, value));
     }
 
 }

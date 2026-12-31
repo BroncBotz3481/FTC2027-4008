@@ -16,15 +16,15 @@ public class kD_Turret extends OpMode {
     HwMap hwMap = new HwMap();
 
     private ElapsedTime timer = new ElapsedTime();
-    double lastError;
+    double lastError = 0;
     double intergralSum;
 
 
 
     public double TargetPosition;
 
-    public double kP = 0.000676;
-    public double kD = 0;
+    public double kP = 0.000173;
+    public double kD = 0.000013;
     //0.000058
 
     double[] increments = {0.000001,0.00001,0.0001,0.001,0.01,0.1,1,10};
@@ -52,7 +52,7 @@ public class kD_Turret extends OpMode {
         }
         else if(gamepad1.b){
 
-            TargetPosition = 2500;
+         TargetPosition = 4000;;
         }
 
         double currentStep = increments[incrementsIdx];
@@ -73,11 +73,13 @@ public class kD_Turret extends OpMode {
         double feedback = error * kP;
         double derivative = (error - lastError)/timer.seconds();
         double dterm = kD*derivative;
-        double lastError = error;
+
+        lastError = error;
         timer.reset();
+
         double power= Range.clip(feedback+dterm,-1,1);
-        hwMap.turretservo1.setPower(power);
-        hwMap.turretservo2.setPower(power);
+        hwMap.turretservo1.setPower(feedback+dterm);
+        hwMap.turretservo2.setPower(feedback+dterm);
 
         telemetry.addData("Step","%.6f",currentStep);
         telemetry.addData("kP","%.6f",kD);
