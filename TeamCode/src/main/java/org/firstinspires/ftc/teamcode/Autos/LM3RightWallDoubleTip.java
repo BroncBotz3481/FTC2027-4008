@@ -25,9 +25,9 @@ import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 
-@Autonomous(name = "autoWithTrackingNew", group = "Autonomous")
-@Disabled
-public class autoWithTrackingNew extends OpMode {
+@Autonomous(name = "LM3RightWallDoubleTip", group = "LM3")
+
+public class LM3RightWallDoubleTip extends OpMode {
 
 
     private AutoCommands autoCommands;

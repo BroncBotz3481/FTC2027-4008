@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 
 
-@TeleOp
+
 public class IDTM_TeleOp extends OpMode {
 
     private boolean isRedAlliance = true;

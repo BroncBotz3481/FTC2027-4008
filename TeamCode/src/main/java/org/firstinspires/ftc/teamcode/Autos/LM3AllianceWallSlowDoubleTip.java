@@ -29,10 +29,11 @@ import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 
-@Autonomous(name = "autoWithTracking", group = "Autonomous")
-public class autoWithTracking extends OpMode {
+@Autonomous(name = "LM3AllianceWallSlowDoubleTip", group = "LM3")
+public class LM3AllianceWallSlowDoubleTip extends OpMode {
 
-    public double TargetVelocity = 1170;
+    public double TargetVelocity;
+    public double BeginningTargetVelocity = 1200;
     public double power;
 
     private Follower follower;
@@ -69,7 +70,7 @@ public class autoWithTracking extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
 
-    private final Pose start = poseFactory.of(34, 8, 270);
+    private final Pose start = poseFactory.of(8, 14, 270);
 
     private final Pose toLineOfBalls = poseFactory.of(7.7, 10, 270);
     private final Pose toLineOfBallsControlPoint = poseFactory.of(20, 29, 0);
@@ -90,9 +91,13 @@ public class autoWithTracking extends OpMode {
 //    private final Pose AlignToTheWall = poseFactory.of(58.5, 132, 90);
     private final Pose ToFlower = poseFactory.of(45.5, 110, 90);
 
+    private final Pose flowerRedoControl = poseFactory.of(46.67, 122.51, 0);
+
     private final Pose Spin = poseFactory.of(42, 110, 90);
 
-    private final Pose INTOTheFlower = poseFactory.of(44.5 , 129, 90);
+    private final Pose INTOTheFlower = poseFactory.of(46.67 , 128, 90); //lower
+
+    private final Pose RedoINTOTheFlower = poseFactory.of(46.671 , 128, 90);
 
     private final Pose FlowerControl1 = poseFactory.of(32.9272, 91.2417, 0);
     private final Pose FlowerControl2 = poseFactory.of(47.8828, 113.138, 0);
@@ -100,10 +105,10 @@ public class autoWithTracking extends OpMode {
 
 
     private final Pose park= poseFactory.of(11.928, 122.5, 90);
-    private final Pose parkcontrol = poseFactory.of(61.3514, 108.7554, 0);
+    private final Pose parkcontrol = poseFactory.of(48.71, 98.76, 0);
 
     private Path startToWallIntake() {
-        return Paths.curve(start, toLineOfBallsControlPoint, toLineOfBalls)
+        return Paths.line(start, toLineOfBalls) //return Paths.curve(start, toLineOfBallsControlPoint, toLineOfBalls)
                 .constant(toLineOfBalls)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
@@ -131,7 +136,7 @@ public class autoWithTracking extends OpMode {
 
     public Path GoingToShooterPt2() {
         return Paths.curve(toLineOfBalls, controlOtherSide1, controlOtherSide2, GoToOtherSide).linear(toLineOfBalls, GoToOtherSide)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.9));
+                .with(Constants.foresightConfig.maxPathSpeed.at(1.0));
     }
 
     public Path AlignToFlower() {
@@ -152,12 +157,16 @@ public class autoWithTracking extends OpMode {
 
     public Path IntoTheFlower() {
         return Paths.curve(GoToOtherSide, FlowerControl1, FlowerControl2, INTOTheFlower).constant(INTOTheFlower)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.67));
     }
 
 
+    public Path flowerRedo () {
+        return Paths.curve(INTOTheFlower, flowerRedoControl, RedoINTOTheFlower).constant(RedoINTOTheFlower);
+    }
+
     public Path park() {
-        return Paths.line(INTOTheFlower, park).constant(park);
+        return Paths.curve(INTOTheFlower, parkcontrol, park).constant(park);
     }
 
 
@@ -178,7 +187,7 @@ public class autoWithTracking extends OpMode {
 
                         if (y < 72) {
                             hiveX = 57;
-                            hiveY = 51.5;
+                            hiveY = 60;
                         } else {
                             hiveX = 58;
                             hiveY = 89;
@@ -263,6 +272,7 @@ public class autoWithTracking extends OpMode {
         return sequential(
                 OpenGate,
                 FlowerUp,
+                FastTargetVelocity,
                 Rev(),
                 Shoot,
 
@@ -270,7 +280,7 @@ public class autoWithTracking extends OpMode {
                         WallIntaking,
                         follow(follower, startToWallIntake())
                 ),
-
+                NormalTargetVelocity,
                 waitMs(300),
 
 
@@ -301,12 +311,24 @@ public class autoWithTracking extends OpMode {
                         follow(follower,IntoTheFlower())
                 ),
 
+                parallel(
+                        WallIntaking,
+                        follow(follower,flowerRedo())
+                ),
+
+
+                //  OpenGate,
+                parallel(
+                        WallIntaking,
+                        Rev()
+                ),
 
                 OpenGate,
-                Rev(),
+                parallel(
 
-
-                Shoot,
+                        WallIntaking,
+                        Shoot
+                ),
 
                 follow(follower,park())
 
@@ -351,6 +373,7 @@ public class autoWithTracking extends OpMode {
         double fb = error * kP;
 
         power = fb + ff;
+
 
 
 
@@ -508,6 +531,19 @@ public class autoWithTracking extends OpMode {
     Command FlowerDown = instant(
             () -> hwMap.flowerIntake.setPosition(hwMap.flowerIntakeIntakingPos)
     );
+
+    Command FastTargetVelocity = instant(
+            () -> TargetVelocity = 1200
+    );
+
+    Command NormalTargetVelocity = instant(
+            () -> TargetVelocity = 1170
+    );
+
+
+
+
+
     Command Shoot = parallel(
             OpenGate,
             Pollen_Shooting_Routine(),

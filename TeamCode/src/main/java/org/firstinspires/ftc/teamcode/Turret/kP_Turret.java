@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 
 
-@TeleOp
+@TeleOp(name = "kP_Turret", group= "Turret")
 public class kP_Turret extends OpMode {
 
     HwMap hwMap = new HwMap();

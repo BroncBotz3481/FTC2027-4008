@@ -22,10 +22,11 @@ import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
-@Autonomous(name = "secondAuto", group = "Autonomous")
+@Disabled
+@Autonomous(name = "LM2SingleTip", group = "LM2")
 public class LM2SingleTip extends OpMode {
 
     // =====================================================

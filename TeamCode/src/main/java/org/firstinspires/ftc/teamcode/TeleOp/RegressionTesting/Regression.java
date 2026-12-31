@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 
-@TeleOp(name = "RegressionTestingFlywheelVelocity")
+@TeleOp(name = "RegressionTestingFlywheelVelocity", group = "Regression")
 public class Regression extends LinearOpMode {
 //this ones on the drivetstation
 

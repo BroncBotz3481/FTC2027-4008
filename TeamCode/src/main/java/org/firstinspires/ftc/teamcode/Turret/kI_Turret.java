@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 
 
-@TeleOp
+@TeleOp(name = "kI_Turret", group= "Turret")
 public class kI_Turret extends OpMode {
 
     HwMap hwMap = new HwMap();

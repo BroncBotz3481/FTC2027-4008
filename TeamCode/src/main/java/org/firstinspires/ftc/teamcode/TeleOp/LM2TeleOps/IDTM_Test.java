@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.TeleOp.RegressionTesting.InterpolatingDoub
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 
-@TeleOp(name = "IDTM TeleOpLM2")
+
 public class IDTM_Test extends OpMode {
 
     // =====================================================

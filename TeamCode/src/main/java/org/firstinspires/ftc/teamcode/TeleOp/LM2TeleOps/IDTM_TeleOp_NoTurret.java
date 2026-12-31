@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 import org.firstinspires.ftc.teamcode.TeleOp.RegressionTesting.InterpolatingDoubleTreeMap;
 
-@TeleOp(name = "IDTM TeleOp No Turret")
+
 public class IDTM_TeleOp_NoTurret extends OpMode {
 
     private boolean isRedAlliance = true;

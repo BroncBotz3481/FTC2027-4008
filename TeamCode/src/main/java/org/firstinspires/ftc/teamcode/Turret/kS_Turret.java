@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 
 
-@TeleOp
+@TeleOp(name = "kS_Turret", group= "Turret")
 public class kS_Turret extends OpMode {
     HwMap hwMap = new HwMap();
 
