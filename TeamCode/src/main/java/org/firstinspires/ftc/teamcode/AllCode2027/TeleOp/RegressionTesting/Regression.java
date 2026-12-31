@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.HwMap;
 
 @TeleOp(name = "RegressionTestingFlywheelVelocity")
 public class Regression extends LinearOpMode {
+//this ones on the drivetstation
 
     HwMap hwMap = new HwMap();
     Follower follower;
@@ -29,7 +30,9 @@ public class Regression extends LinearOpMode {
     private final Pose startPose = p.of(58.5, 8.5, 180);
 
 
-    double kS = 0.065, kV = 0.0001715, kP = 0.0055;
+    private double kS = 0.15;
+    private double kV = 0.000202;
+    private double kP = 0.005;
 
     double[] stepSizes = {10, 25, 50, 100};
     int stepIndex = 2;

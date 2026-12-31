@@ -8,8 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.InterpolatingDoubleTreeMap;
 import org.firstinspires.ftc.teamcode.AllCode2027.TuningStuff.Constants;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @TeleOp(name = "IDTM TeleOpLM3")
 public class IDTM_TeleOpLM3
@@ -200,6 +202,11 @@ public class IDTM_TeleOpLM3
 
         double power = ff + fb;
 
+        double leftCurrent = hwMap.PollenShooterLeft.getCurrent(CurrentUnit.AMPS);
+        double rightCurrent = hwMap.PollenShooterRight.getCurrent(CurrentUnit.AMPS);
+
+        boolean leftDisconnected = targetVelocity > 0 && leftCurrent < 0.1;
+        boolean rightDisconnected = targetVelocity > 0 && rightCurrent < 0.1;
 
         // double currentVoltage = hwMap.VoltageSensor.getVoltage();
 
@@ -218,12 +225,12 @@ public class IDTM_TeleOpLM3
         // INTAKE CONTROL
         // =================================================
 
-        if (gamepad1.right_trigger > 0.2 ) {
+        if (gamepad1.right_trigger > 0.2 || gamepad2.right_trigger >0.2 ) {
 
             hwMap.intakeMain1.setPower(-0.5);
             hwMap.intakeMain2.setPower(-0.5);
 
-        } else if (gamepad1.left_trigger > 0.2) {
+        } else if (gamepad1.left_trigger > 0.2 || gamepad2.left_trigger > 0.2) {
 
             hwMap.intakeMain1.setPower(0.8);
             hwMap.intakeMain2.setPower(0.8);
@@ -363,9 +370,18 @@ public class IDTM_TeleOpLM3
 
         telemetry.addData("Calculated Hive Angle", calculatedAngle);
         telemetry.addData("Turret Turn Angle", turnAngle);
-        telemetry.addData("actualV",hwMap.PollenShooterRight.getVelocity());
+        telemetry.addData("actualVRight",hwMap.PollenShooterRight.getVelocity());
+        telemetry.addData("actualVLeft(Tape)",hwMap.PollenShooterLeft.getVelocity());
         telemetry.addData("targetV",targetVelocity);
         telemetry.addData("Distance to hive", distance);
+        telemetry.addData("Left Current (A)", leftCurrent);
+        telemetry.addData("Right Current (A)", rightCurrent);
+
+        telemetry.addData("Left Motor Status",
+                leftDisconnected ? "CHECK CONNECTION" : "CONNECTED");
+
+        telemetry.addData("Right Motor Status",
+                rightDisconnected ? "CHECK CONNECTION" : "CONNECTED");
         telemetry.update();
 
 
