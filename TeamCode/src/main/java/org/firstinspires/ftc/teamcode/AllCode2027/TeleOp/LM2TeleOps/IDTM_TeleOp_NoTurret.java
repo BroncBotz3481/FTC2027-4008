@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.AllCode2027.TuningStuff.Constants;
-import org.firstinspires.ftc.teamcode.mechanisms.InterpolatingDoubleTreeMap;
+import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.RegressionTesting.InterpolatingDoubleTreeMap;
 
 @TeleOp(name = "IDTM TeleOp No Turret")
 public class IDTM_TeleOp_NoTurret extends OpMode {

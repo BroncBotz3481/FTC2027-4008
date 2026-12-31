@@ -9,9 +9,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.mechanisms.InterpolatingDoubleTreeMap;
+import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.RegressionTesting.InterpolatingDoubleTreeMap;
 import org.firstinspires.ftc.teamcode.AllCode2027.TuningStuff.Constants;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @TeleOp(name = "IDTM TeleOpLM3")
 public class IDTM_TeleOpLM3

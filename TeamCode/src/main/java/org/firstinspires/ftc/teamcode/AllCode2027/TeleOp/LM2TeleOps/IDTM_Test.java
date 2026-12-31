@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
-import org.firstinspires.ftc.teamcode.mechanisms.InterpolatingDoubleTreeMap;
+import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.RegressionTesting.InterpolatingDoubleTreeMap;
 import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.AllCode2027.TuningStuff.Constants;
 

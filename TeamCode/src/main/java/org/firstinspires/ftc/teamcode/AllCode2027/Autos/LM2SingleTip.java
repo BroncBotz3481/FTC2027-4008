@@ -18,7 +18,7 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.OpModeStorage;
+import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.AllCode2027.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.AllCode2027.TuningStuff.Constants;
 
