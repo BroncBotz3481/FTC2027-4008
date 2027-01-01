@@ -49,8 +49,13 @@ public class LM3AllianceWallSlowDoubleTip extends OpMode {
     public double hiveX = 0;
     public double hiveY = 0;
 
-    public double kPTurret = 0.000175;
+    private double kPTurret = 0.000173;
+    private double kDTurret = 0.000013;
+    private double kSTurret = 0.053;
     public double tolerance = 100;
+
+    private ElapsedTime timer = new ElapsedTime();
+    double lastError = 0;
 
     public double calculatedAngle = 0;
     public double turnAngle = 0;
@@ -171,20 +176,13 @@ public class LM3AllianceWallSlowDoubleTip extends OpMode {
 
 
     public Command TurretTrackingRoutine() {
-
-
         return Command.build()
-
                 .setExecute(() -> {
-
                     Pose robotPose = follower.pose();
-
                     double x = robotPose.x();
                     double y = robotPose.y();
-
                     // Select hive based on alliance and robot Y
                     if (isRedAlliance) {
-
                         if (y < 72) {
                             hiveX = 57;
                             hiveY = 60;
@@ -193,7 +191,6 @@ public class LM3AllianceWallSlowDoubleTip extends OpMode {
                             hiveY = 89;
                         }
                     } else {
-
                         if (y < 72) {
                             hiveX = 84;
                             hiveY = 58;
@@ -202,41 +199,45 @@ public class LM3AllianceWallSlowDoubleTip extends OpMode {
                             hiveY = 86;
                         }
                     }
-
                     // Calculate angle between robot and hive
                     double dx = hiveX - x;
                     double dy = hiveY - y;
-
                     calculatedAngle = Math.toDegrees(
                             Math.atan2(dy, dx)
                     );
-
                     // Get robot heading
                     double heading = Math.toDegrees(
                             robotPose.heading()
                     );
-
                     // Calculate turret target angle
                     double turretStartingAngle = heading + 180;
-
                     turnAngle = normalizeDegrees(
                             calculatedAngle - turretStartingAngle
                     );
-
                     // Convert target angle to encoder ticks
-                    curPos = hwMap.intakeMain2.getCurrentPosition();
+                    double curPos = hwMap.intakeMain2.getCurrentPosition();
 
-                    targetTicks = ticksPerDegree * turnAngle;
+                    double targetTicks = ticksPerDegree * turnAngle;
 
-                    // Calculate turret error
-                    errorTurret = targetTicks - curPos;
+                    double errorTurret = targetTicks - curPos;
 
-                    // PID proportional control
-                    turretPower = errorTurret * kPTurret;
+                    double dt = timer.seconds();
+
+                    double derivative = 0;
+
+                    if (dt > 0.001) {
+                        derivative = (errorTurret - lastError) / dt;
+                    }
+
+                    double turretPower = (errorTurret * kPTurret)
+                            + (derivative * kDTurret)
+                            + (Math.signum(errorTurret) * kSTurret);
+
+                    lastError = errorTurret;
+                    timer.reset();
 
                     turretPower = Range.clip(turretPower, -1, 1);
 
-                    // Move turret
                     if (Math.abs(errorTurret) > tolerance) {
 
                         hwMap.turretservo1.setPower(turretPower);
@@ -248,17 +249,12 @@ public class LM3AllianceWallSlowDoubleTip extends OpMode {
                         hwMap.turretservo2.setPower(0);
                     }
                 })
-
                 // Keep tracking for the entire autonomous
                 .setDone(() -> false)
-
                 .setEnd(endCondition -> {
-
                     hwMap.turretservo1.setPower(0);
                     hwMap.turretservo2.setPower(0);
-
                 })
-
                 .requiring(
                         hwMap.turretservo1,
                         hwMap.turretservo2

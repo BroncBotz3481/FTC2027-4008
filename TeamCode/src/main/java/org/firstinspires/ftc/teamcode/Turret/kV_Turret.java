@@ -21,10 +21,10 @@ public class kV_Turret extends OpMode {
 
     public double TargetVelocity = 0;
 
-    public double kP = 0.000280;
+    public double kP = 0.000173;
     public double kI = 0;
-    public double kD = 0;
-    public double kS = 0.06;
+    public double kD = 0.000013;
+    public double kS = 0.053;
 
     double maxTickPerSecond = 8851.42857143;
 

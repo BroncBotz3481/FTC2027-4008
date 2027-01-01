@@ -43,11 +43,14 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     private static final long shootingTime = 1600;
     private static final long speedUpTime = 2200;
     private static final long wallIntakeTime = 1500;
+    private double kPTurret = 0.000173;
+    private double kDTurret = 0.000013;
+    private double kSTurret = 0.053;
+    private ElapsedTime timer = new ElapsedTime();
     //endregion
     //region Turret Tracking Variables (Expandable)
     public double hiveX = 0;
     public double hiveY = 0;
-    public double kPTurret = 0.000175;
     public double tolerance = 100;
     public double calculatedAngle = 0;
     public double turnAngle = 0;
@@ -55,6 +58,7 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     public double curPos = 0;
     public double errorTurret = 0;
     public double turretPower = 0;
+    public double lastError = 0;
     public final double ticksPerDegree = 16834 / 360.0;
     //endregion
     private double kS = 0.066, kV = 0.0001715, kP = 0.005;
@@ -209,18 +213,36 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
                             calculatedAngle - turretStartingAngle
                     );
                     // Convert target angle to encoder ticks
-                    curPos = hwMap.intakeMain2.getCurrentPosition();
-                    targetTicks = ticksPerDegree * turnAngle;
-                    // Calculate turret error
-                    errorTurret = targetTicks - curPos;
-                    // PID proportional control
-                    turretPower = errorTurret * kPTurret;
+                    double curPos = hwMap.intakeMain2.getCurrentPosition();
+
+                    double targetTicks = ticksPerDegree * turnAngle;
+
+                    double errorTurret = targetTicks - curPos;
+
+                    double dt = timer.seconds();
+
+                    double derivative = 0;
+
+                    if (dt > 0.001) {
+                        derivative = (errorTurret - lastError) / dt;
+                    }
+
+                    double turretPower = (errorTurret * kPTurret)
+                            + (derivative * kDTurret)
+                            + (Math.signum(errorTurret) * kSTurret);
+
+                    lastError = errorTurret;
+                    timer.reset();
+
                     turretPower = Range.clip(turretPower, -1, 1);
-                    // Move turret
+
                     if (Math.abs(errorTurret) > tolerance) {
+
                         hwMap.turretservo1.setPower(turretPower);
                         hwMap.turretservo2.setPower(turretPower);
+
                     } else {
+
                         hwMap.turretservo1.setPower(0);
                         hwMap.turretservo2.setPower(0);
                     }
