@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.pedropathing.api.PoseFactory;
@@ -33,7 +32,16 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
     private double kSTurret = 0.053;
 
     private double tolerance = 10;
+
+    // Raw encoder reading that counts as turret zero
     private int turretZeroOffset = 0;
+
+    // true = auto-aim paused, driver controls the turret
+    private boolean turretManualMode = false;
+    private boolean lastDpadDown = false;
+
+    // Manual turret speed (tune this)
+    private double turretJogPower = 0.2;
 
     private double calculatedAngle = 0;
     private double turnAngle = 0;
@@ -61,6 +69,8 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
         follower.setPose(p.of(58.5, 8.5, 180));
         follower.update();
 
+        // This port also reads the turret encoder, so this reset
+        // makes the turret's current position zero
         hwMap.intakeMain2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         hwMap.intakeMain2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
@@ -203,10 +213,9 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
             follower.setPose(resetPoseRight);
         }
 
-        if (gamepad1.dpad_down) {
-            hwMap.turretservo1.setPower(0);
-            hwMap.turretservo2.setPower(0);
-        }
+        // =================================================
+        // TURRET AIMING
+        // =================================================
 
         double dx = hiveX - currentX;
         double dy = hiveY - currentY;
@@ -221,13 +230,49 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
                 calculatedAngle - turretStartingAngle
         );
 
+        // =================================================
+        // TURRET MANUAL CONTROL AND RE-ZERO
+        // =================================================
+
         double ticksPerDegree = 16834 / 360.0;
 
-        double curPos = hwMap.intakeMain2.getCurrentPosition();
+        int rawTurretPos = hwMap.intakeMain2.getCurrentPosition();
+
+        boolean justZeroed = false;
+
+        // D-pad left/right pauses auto-aim
+        if (gamepad1.dpad_left || gamepad1.dpad_right) {
+            turretManualMode = true;
+        }
+
+        // D-pad down = this is the new zero (only works while paused)
+        if (gamepad1.dpad_down && !lastDpadDown && turretManualMode) {
+            turretZeroOffset = rawTurretPos;
+            turretManualMode = false;
+            justZeroed = true;
+        }
+        lastDpadDown = gamepad1.dpad_down;
+
+        // Y = go back to auto-aim and keep the old zero
+        if (gamepad1.y) {
+            turretManualMode = false;
+        }
+
+        // =================================================
+        // TURRET MOTOR CONTROL
+        // =================================================
+
+        double curPos = rawTurretPos - turretZeroOffset;
 
         double targetTicks = ticksPerDegree * turnAngle;
 
         double errorTurret = targetTicks - curPos;
+
+        // Moving the zero makes the error jump, so skip that jump
+        // to keep the derivative from spiking
+        if (justZeroed) {
+            lastError = errorTurret;
+        }
 
         double dt = timer.seconds();
 
@@ -237,25 +282,36 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
             derivative = (errorTurret - lastError) / dt;
         }
 
-        double turretPower = (errorTurret * kPTurret)
-                + (derivative * kDTurret)
-                + (Math.signum(errorTurret) * kSTurret);
-
+        // Updated in manual mode too, so resuming auto-aim is smooth
         lastError = errorTurret;
         timer.reset();
 
-        turretPower = clip(turretPower, -1, 1);
+        double turretPower = 0;
 
-        if (Math.abs(errorTurret) > tolerance) {
+        if (turretManualMode) {
 
-            hwMap.turretservo1.setPower(turretPower);
-            hwMap.turretservo2.setPower(turretPower);
+            // Turret stops when neither button is held
+            if (gamepad1.dpad_left) {
+                turretPower = turretJogPower;
+            } else if (gamepad1.dpad_right) {
+                turretPower = -turretJogPower;
+            }
 
-        } else {
+        } else if (Math.abs(errorTurret) > tolerance) {
 
-            hwMap.turretservo1.setPower(0);
-            hwMap.turretservo2.setPower(0);
+            turretPower = (errorTurret * kPTurret)
+                    + (derivative * kDTurret)
+                    + (Math.signum(errorTurret) * kSTurret);
+
+            turretPower = clip(turretPower, -1, 1);
         }
+
+        hwMap.turretservo1.setPower(turretPower);
+        hwMap.turretservo2.setPower(turretPower);
+
+        // =================================================
+        // TELEMETRY
+        // =================================================
 
         telemetry.addData("Robot X", currentX);
         telemetry.addData("Robot Y", currentY);
@@ -265,6 +321,10 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
                 "Alliance",
                 isRedAlliance ? "Red" : "Blue"
         );
+
+        telemetry.addData("Turret Mode", turretManualMode ? "MANUAL" : "AUTO");
+        telemetry.addData("Turret Pos (deg)", curPos / ticksPerDegree);
+        telemetry.addData("Turret Zero Offset", turretZeroOffset);
 
         telemetry.addData("Calculated Hive Angle", calculatedAngle);
         telemetry.addData("Turret Turn Angle", turnAngle);
@@ -288,6 +348,9 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
 
         telemetry.update();
 
+        // =================================================
+        // FIELD-CENTRIC DRIVE CONTROL
+        // =================================================
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y,
@@ -300,6 +363,8 @@ public class IDTM_TeleOpLM3Testing extends OpMode {
         follower.update();
     }
 
+    // Wraps to the -180 to +180 range AND adds 90 degrees.
+    // The turret aiming relies on that 90, so don't remove it.
     private double normalizeDegrees(double degrees) {
         return ((degrees + 270) % 360 + 360) % 360 - 180;
     }

@@ -52,6 +52,7 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     public double hiveX = 0;
     public double hiveY = 0;
     public double tolerance = 100;
+    private boolean turretGoHome = false; //NEEDS TESTING
     public double calculatedAngle = 0;
     public double turnAngle = 0;
     public double targetTicks = 0;
@@ -215,7 +216,11 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
                     // Convert target angle to encoder ticks
                     double curPos = hwMap.intakeMain2.getCurrentPosition();
 
-                    double targetTicks = ticksPerDegree * turnAngle;
+                    // Go to zero at the end of auto, otherwise aim at the hive
+                    double targetTicks = turretGoHome ? 0 : ticksPerDegree * turnAngle; //NEEDS TESTING
+
+                    // Be more precise when going to zero
+                    double activeTolerance = turretGoHome ? 10 : tolerance; //NEEDS TESTING
 
                     double errorTurret = targetTicks - curPos;
 
@@ -236,7 +241,7 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
 
                     turretPower = Range.clip(turretPower, -1, 1);
 
-                    if (Math.abs(errorTurret) > tolerance) {
+                    if (Math.abs(errorTurret) > activeTolerance) { //NEEDS TESTING
 
                         hwMap.turretservo1.setPower(turretPower);
                         hwMap.turretservo2.setPower(turretPower);
@@ -304,7 +309,12 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
 // Final shot
                 follow(follower, shootOnceAgainPath()),
                 Shoot,
-                follow(follower, park())
+
+                // Turret returns to zero while the robot parks
+                parallel( //NEEDS TESTING
+                        TurretHome, //NEEDS TESTING
+                        follow(follower, park()) //NEEDS TESTING
+                ) //NEEDS TESTING
 
         );
     }
@@ -344,6 +354,8 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.addData("Velo", hwMap.PollenShooterRight.getVelocity());
         telemetry.addData("target_Velo", TargetVelocity);
+        telemetry.addData("Turret Going Home", turretGoHome); //NEEDS TESTING
+        telemetry.addData("Turret Ticks", hwMap.intakeMain2.getCurrentPosition()); //NEEDS TESTING
     }
     //region Commands (Expandable)
     Command Simple_Intaking_Routine() {
@@ -406,6 +418,10 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     Command NormalTargetVelocity = instant(
             () -> TargetVelocity = 1170
     );
+    // Sends the turret to its zero position (does NOT reset the encoder)
+    Command TurretHome = instant( //NEEDS TESTING
+            () -> turretGoHome = true //NEEDS TESTING
+    ); //NEEDS TESTING
     //endregion
     //region Parallel Commands (Expandable)
     Command Shoot = parallel(
