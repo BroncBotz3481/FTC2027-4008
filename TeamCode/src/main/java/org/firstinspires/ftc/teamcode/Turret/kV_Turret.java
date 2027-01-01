@@ -29,9 +29,9 @@ public class kV_Turret extends OpMode {
     double maxTickPerSecond = 8851.42857143;
 
 
-    public double mathpt1 = (1/kS);
+  //  public double mathpt1 = (1/kS);
 
-    double kV = mathpt1/maxTickPerSecond;
+    double kV = (1/kS)/maxTickPerSecond;
 
     //0.000058
 
@@ -103,7 +103,7 @@ public class kV_Turret extends OpMode {
         telemetry.addData("Step","%.6f",currentStep);
         telemetry.addData("kV","%.6f",kV);
         telemetry.addData("TargetVelocity","%.6f",TargetVelocity);
-        telemetry.addData("Position",hwMap.intakeMain2.getVelocity());
+        telemetry.addData("Velocity",hwMap.intakeMain2.getVelocity());
         telemetry.addData("Error",error);
     }
 }

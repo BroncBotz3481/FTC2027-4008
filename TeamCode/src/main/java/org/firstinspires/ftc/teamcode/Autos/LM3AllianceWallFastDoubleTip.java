@@ -43,9 +43,9 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     private static final long shootingTime = 1600;
     private static final long speedUpTime = 2200;
     private static final long wallIntakeTime = 1500;
-    private double kPTurret = 0.000173;
-    private double kDTurret = 0.000013;
-    private double kSTurret = 0.053;
+    private final double kPTurret = 0.000173;
+    private final double kDTurret = 0.000013;
+    private final double kSTurret = 0.053;
     private ElapsedTime timer = new ElapsedTime();
     //endregion
     //region Turret Tracking Variables (Expandable)
