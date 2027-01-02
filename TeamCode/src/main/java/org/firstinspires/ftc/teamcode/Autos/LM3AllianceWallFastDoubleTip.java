@@ -24,6 +24,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.HwMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 
@@ -436,6 +437,6 @@ public class LM3AllianceWallFastDoubleTip extends OpMode {
     public void stop() {
         hwMap.PollenShooterLeft.setPower(0);
         hwMap.PollenShooterRight.setPower(0);
-//        OpModeStorage.autonomousEndPose = follower.pose(); // Saves your position in that file
+        OpModeStorage.autonomousEndPose = follower.pose();
     }
 }

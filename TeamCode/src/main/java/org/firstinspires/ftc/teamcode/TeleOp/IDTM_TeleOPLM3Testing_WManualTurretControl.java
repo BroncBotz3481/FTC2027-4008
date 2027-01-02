@@ -1,6 +1,4 @@
-
 package org.firstinspires.ftc.teamcode.TeleOp;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -12,22 +10,31 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.RegressionTesting.InterpolatingDoubleTreeMap;
 import org.firstinspires.ftc.teamcode.TuningStuff.Constants;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
+
 @TeleOp(name = "IDTM TeleOpLM3Testing_WManualControl")
 public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
-
+    // region Timers and Time Variables (Expandable)
     private ElapsedTime timer = new ElapsedTime();
     double lastError = 0;
 
-    private boolean isRedAlliance = true;
+    private final ElapsedTime shootTimer = new ElapsedTime();
+    private boolean shooting = false;
+    private double feedTime = 1000;
+    private double revTime = 750;
+    //endregion
 
+    //region Flywheel PID (Expandable)
     private double kS = 0.15;
     private double kV = 0.000202;
     private double kP = 0.005;
+    //endregion
 
+    //region Turret PID and AutoAim Variables
     private double kPTurret = 0.000173;
     private double kDTurret = 0.000013;
     private double kSTurret = 0.053;
@@ -38,19 +45,24 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
     private double calculatedAngle = 0;
     private double turnAngle = 0;
 
-
     private double manualTurretOffset = 0;
 
     private double hiveX = 57.5;
     private double hiveY = 58.5;
 
+    public double turretStartingAngle;
+
+    private Pose startingShootPose;
+//endregion
+
+    //region Pedro Variables
+    private boolean isRedAlliance = true;
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
 
     private final Pose resetPoseLeft = p.of(8.5, 133, 0);
     private final Pose resetPoseRight = p.of(8.5, 8.5, 0);
-
-    public double turretStartingAngle;
+//endregion
 
     HwMap hwMap = new HwMap();
 
@@ -63,12 +75,14 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
         follower = Constants.create(hardwareMap);
         hwMap.Map(hardwareMap);
 
-        follower.setPose(p.of(58.5, 8.5, 180));
+        follower.setPose(OpModeStorage.autonomousEndPose);
+
+       // follower.setPose(p.of(58.5, 8.5, 180));
         follower.update();
 
         hwMap.intakeMain2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         hwMap.intakeMain2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
+ //region IDTM
         shooterMap.put(34, 1130);
         shooterMap.put(36, 1130);
         shooterMap.put(38, 1125);
@@ -88,8 +102,8 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
         shooterMap.put(66, 1225);
         shooterMap.put(68, 1240);
         shooterMap.put(70, 1250);
+        //endregion
     }
-
     @Override
     public void loop() {
 
@@ -102,6 +116,7 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
 
         double headingDegrees = Math.toDegrees(robotPose.heading());
 
+    //region Hive Coordinate Conditionals
         if (isRedAlliance) {
 
             if (currentY < 72) {
@@ -128,6 +143,29 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
                 hiveY - currentY
         );
 
+        //endregion
+
+        // Start auto-shoot: hold position and open the gate
+        if (gamepad2.aWasPressed()) {
+            if (!shooting) {
+                shooting = true;
+                startingShootPose = robotPose;
+
+                follower.hold(robotPose); //startingShootPose
+                hwMap.gatePollen.setPosition(hwMap.gatePollenOpenPos);
+                shootTimer.reset();
+            } else if (shooting){
+               stopShooting();
+            }
+        }
+
+
+
+
+        if (shooting && Math.hypot(currentX - startingShootPose.x(), currentY - startingShootPose.y()) > 6) {
+            stopShooting();
+        }
+
         double targetVelocity = shooterMap.get(distance);
         double currentVelocity = hwMap.PollenShooterRight.getVelocity();
 
@@ -135,8 +173,12 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
 
         double ff = (kV * targetVelocity) + kS;
         double fb = error * kP;
-
-        double power = ff + fb;
+        double power;
+        if (shooting) {
+            power = ff + fb;
+        } else {
+            power = 0.2;
+        }
 
         double leftCurrent = hwMap.PollenShooterLeft.getCurrent(CurrentUnit.AMPS);
         double rightCurrent = hwMap.PollenShooterRight.getCurrent(CurrentUnit.AMPS);
@@ -144,15 +186,34 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
         boolean leftDisconnected = targetVelocity > 0 && leftCurrent < 0.1;
         boolean rightDisconnected = targetVelocity > 0 && rightCurrent < 0.1;
 
-        if (gamepad2.b) {
             hwMap.PollenShooterRight.setPower(power);
             hwMap.PollenShooterLeft.setPower(power);
-        } else {
-            hwMap.PollenShooterRight.setPower(0);
-            hwMap.PollenShooterLeft.setPower(0);
-        }
 
-        if (gamepad1.right_trigger > 0.2 || gamepad2.right_trigger > 0.2) {
+
+//        if (gamepad2.b || shooting) {
+//            hwMap.PollenShooterRight.setPower(power);
+//            hwMap.PollenShooterLeft.setPower(power);
+//        } else {
+//            hwMap.PollenShooterRight.setPower(0);
+//            hwMap.PollenShooterLeft.setPower(0);
+//        }
+
+        if (shooting) {
+            double shootProcedureCurrentTime = shootTimer.milliseconds();
+
+            if (shootProcedureCurrentTime >= revTime) {
+                hwMap.intakeMain1.setPower(hwMap.intakePower);
+                hwMap.intakeMain2.setPower(hwMap.intakePower);
+            } else {
+                hwMap.intakeMain1.setPower(0);
+                hwMap.intakeMain2.setPower(0);
+            }
+
+            if (shootProcedureCurrentTime >= revTime + feedTime) {
+                stopShooting();
+            }
+
+        } else if (gamepad1.right_trigger > 0.2 || gamepad2.right_trigger > 0.2) {
 
             hwMap.intakeMain1.setPower(-0.8);
             hwMap.intakeMain2.setPower(-0.8);
@@ -187,25 +248,31 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
             );
         }
 
-        if (gamepad2.right_bumper) {
+ // manual gate control ignored during shooting btw
+        if (!shooting) {
+            if (gamepad2.right_bumper) {
 
-            hwMap.gatePollen.setPosition(
-                    hwMap.gatePollenOpenPos
-            );
+                hwMap.gatePollen.setPosition(
+                        hwMap.gatePollenOpenPos
+                );
 
-        } else if (gamepad2.left_bumper) {
+            } else if (gamepad2.left_bumper) {
 
-            hwMap.gatePollen.setPosition(
-                    hwMap.gatePollenClosePos
-            );
+                hwMap.gatePollen.setPosition(
+                        hwMap.gatePollenClosePos
+                );
+            }
         }
 
-        if (gamepad1.x) {
-            follower.setPose(resetPoseLeft);
-        }
 
-        if (gamepad1.b) {
-            follower.setPose(resetPoseRight);
+        if (!shooting) {
+            if (gamepad1.x) {
+                follower.setPose(resetPoseLeft);
+            }
+
+            if (gamepad1.b) {
+                follower.setPose(resetPoseRight);
+            }
         }
 
         if (gamepad1.dpad_down) {
@@ -273,6 +340,9 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
             }
         }
 
+
+
+        //region Telemetry (expandable)
         telemetry.addData("Robot X", currentX);
         telemetry.addData("Robot Y", currentY);
         telemetry.addData("Heading (Degrees)", headingDegrees);
@@ -281,6 +351,13 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
                 "Alliance",
                 isRedAlliance ? "Red" : "Blue"
         );
+
+
+        //shoot test
+        telemetry.addData("Auto Shooting", shooting);
+
+
+
 
         telemetry.addData("Calculated Hive Angle", calculatedAngle);
         telemetry.addData("Turret Turn Angle", turnAngle);
@@ -306,18 +383,29 @@ public class IDTM_TeleOPLM3Testing_WManualTurretControl extends OpMode {
 
 
         telemetry.update();
+//endregion
 
+        if (!shooting) {
+            DrivePowers powers = ManualDrive.fieldCentric(
+                    -gamepad1.left_stick_y,
+                    gamepad1.left_stick_x,
+                    gamepad1.right_stick_x,
+                    follower.pose().heading()
+            );
 
-        DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
-                gamepad1.right_stick_x,
-                follower.pose().heading()
-        );
+            follower.manual(powers);
+        }
 
-        follower.manual(powers);
         follower.update();
     }
+
+    private void stopShooting() {
+        shooting = false;
+        hwMap.intakeMain1.setPower(0);
+        hwMap.intakeMain2.setPower(0);
+        hwMap.gatePollen.setPosition(hwMap.gatePollenClosePos);
+    }
+
 
     private double normalizeDegrees(double degrees) {
         return ((degrees + 270) % 360 + 360) % 360 - 180;
